@@ -513,16 +513,33 @@ const progress = document.getElementById('progress');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let current = -1;
 
-const SLIDE_DIRS = [
-  { enter: ['0', '-100%'], exit: ['0', '100%'] },
-  { enter: ['-100%', '0'], exit: ['100%', '0'] },
-  { enter: ['100%', '0'], exit: ['-100%', '0'] }
-];
-document.querySelectorAll('[data-animate]').forEach(el => {
-  const r = Math.random();
-  if (r < 0.4) { el.style.setProperty('--ex', '0'); el.style.setProperty('--ey', '-120vh'); }
-  else if (r < 0.7) { el.style.setProperty('--ex', '-120vw'); el.style.setProperty('--ey', '0'); }
-  else { el.style.setProperty('--ex', '120vw'); el.style.setProperty('--ey', '0'); }
+const FLOW_DIRS = {
+  bottom: { enter: ['0', '100%'], exit: ['0', '-100%'] },
+  top: { enter: ['0', '-100%'], exit: ['0', '100%'] },
+  left: { enter: ['-100%', '0'], exit: ['100%', '0'] },
+  right: { enter: ['100%', '0'], exit: ['-100%', '0'] }
+};
+const EL_OFFSET = { bottom: ['0', '120vh'], top: ['0', '-120vh'], left: ['-120vw', '0'], right: ['120vw', '0'] };
+const OPPOSITE = { bottom: 'top', top: 'bottom', left: 'right', right: 'left' };
+const SLIDE_FLOWS = ['bottom', 'right', 'top', 'left', 'bottom', 'right', 'top', 'left', 'bottom', 'right', 'top', 'left', 'bottom', 'right'];
+slides.forEach((slide, i) => {
+  const flow = SLIDE_FLOWS[i] || 'bottom';
+  const [ex, ey] = EL_OFFSET[OPPOSITE[flow]];
+  const els = [...slide.querySelectorAll('[data-animate]')];
+  els.forEach(el => {
+    el.style.setProperty('--ex', ex);
+    el.style.setProperty('--ey', ey);
+  });
+  const sr = slide.getBoundingClientRect();
+  const vertical = flow === 'top' || flow === 'bottom';
+  const startFar = flow === 'bottom' || flow === 'right';
+  const pos = el => {
+    const r = el.getBoundingClientRect();
+    return vertical ? r.top - sr.top + r.height / 2 : r.left - sr.left + r.width / 2;
+  };
+  const delays = els.map(el => parseFloat(el.style.getPropertyValue('--d')) || 0).sort((a, b) => a - b);
+  els.sort((a, b) => startFar ? pos(b) - pos(a) : pos(a) - pos(b));
+  els.forEach((el, k) => el.style.setProperty('--d', delays[k] + 's'));
 });
 
 const SUBS = [
@@ -613,7 +630,7 @@ function countUp(el) {
 function goTo(i) {
   i = Math.max(0, Math.min(slides.length - 1, i));
   if (i === current) return;
-  const dir = SLIDE_DIRS[Math.floor(Math.random() * SLIDE_DIRS.length)];
+  const dir = FLOW_DIRS[SLIDE_FLOWS[i]] || FLOW_DIRS.bottom;
   const prev = slides[current];
   if (prev) {
     prev.style.setProperty('--sx', dir.exit[0]);
