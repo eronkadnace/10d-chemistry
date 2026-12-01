@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Байгалийн хий — хөдөлгөөнт хичээл</title>
+<style>
+  :root {
+    --bg: #0a0f1e;
+    --bg2: #101a33;
+    --ink: #eef3ff;
+    --muted: #8fa0c4;
+    --blue: #4db2ff;
+    --blue-deep: #1e6fd9;
+    --amber: #ffb347;
+    --orange: #ff7a3d;
+    --red: #ff5d6c;
+    --green: #4fe0a8;
+    --card: rgba(255,255,255,0.045);
+    --stroke: rgba(255,255,255,0.10);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: #000;
+    color: var(--ink);
+  }
+
+  #progress {
+    position: fixed; top: 0; left: 0; height: 4px; width: 0%;
+    background: linear-gradient(90deg, var(--blue), var(--amber), var(--orange));
+    z-index: 20; transition: width .6s cubic-bezier(.22,1,.36,1);
+    box-shadow: 0 0 14px rgba(255,150,60,.55);
+  }
+
+  .slide {
+    position: fixed; inset: 0; z-index: 1;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 6vh 7vw 12vh; text-align: center;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transform: translateY(30px) scale(.985);
+    transition: opacity .55s ease, transform .55s cubic-bezier(.22,1,.36,1), visibility 0s .55s;
+  }
+  .slide.active {
+    opacity: 1; visibility: visible; pointer-events: auto;
+    transform: none; transition-delay: 0s; z-index: 2;
+  }
+  .slide [data-animate] { opacity: 0; }
+  .slide.active [data-animate] {
+    animation: rise .8s cubic-bezier(.22,1,.36,1) both;
+    animation-delay: var(--d, 0s);
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(34px); filter: blur(6px); }
+    to   { opacity: 1; transform: translateY(0); filter: blur(0); }
+  }
+
+  .kicker {
+    font-size: clamp(.7rem, 1.4vw, .95rem); letter-spacing: .35em; text-transform: uppercase;
+    color: var(--amber); margin-bottom: 1.2rem; font-weight: 600;
+  }
+  h1 {
+    font-size: clamp(3rem, 9vw, 7rem); line-height: 1.02; font-weight: 800; letter-spacing: -.02em;
+    background: linear-gradient(100deg, #cfe6ff 10%, var(--blue) 40%, var(--amber) 75%, var(--orange) 95%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: sheen 7s linear infinite;
+  }
+  @keyframes sheen { to { background-position: 200% 0; } }
+  h2 { font-size: clamp(1.7rem, 4.2vw, 3rem); font-weight: 750; letter-spacing: -.01em; margin-bottom: .6rem; }
+  .sub { color: var(--muted); font-size: clamp(.95rem, 1.8vw, 1.25rem); max-width: 46ch; }
+  .accent { color: var(--amber); }
+  .blue { color: var(--blue); }
+
+  .flame-wrap { position: relative; width: clamp(110px, 16vw, 170px); margin-bottom: 1.4rem; }
+  .flame { width: 100%; filter: drop-shadow(0 0 26px rgba(255,140,50,.5)); animation: bob 4.5s ease-in-out infinite; }
+  .flame .outer { transform-origin: 50% 90%; animation: flick 1.6s ease-in-out infinite alternate; }
+  .flame .inner { transform-origin: 50% 90%; animation: flick 1.1s ease-in-out infinite alternate-reverse; }
+  @keyframes flick {
+    from { transform: scale(1) skewX(0deg); }
+    to   { transform: scale(1.06, 1.12) skewX(-2.5deg); }
+  }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+  .ring {
+    position: absolute; inset: -18%; border: 1px solid rgba(77,178,255,.25); border-radius: 50%;
+    animation: pulse-ring 3.2s ease-out infinite;
+  }
+  .ring.r2 { animation-delay: 1.6s; }
+  @keyframes pulse-ring {
+    0% { transform: scale(.75); opacity: 0; }
+    30% { opacity: .8; }
+    100% { transform: scale(1.35); opacity: 0; }
+  }
+
+  .cards { display: flex; gap: 1.2rem; flex-wrap: wrap; justify-content: center; margin-top: 2.2rem; }
+  .card {
+    background: var(--card); border: 1px solid var(--stroke); border-radius: 18px;
+    padding: 1.4rem 1.6rem; min-width: 180px; max-width: 300px;
+    backdrop-filter: blur(8px);
+    transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+  }
+  .card:hover { transform: translateY(-6px); border-color: rgba(255,179,71,.45); box-shadow: 0 14px 40px rgba(0,0,0,.35); }
+  .card h3 { font-size: 1.05rem; margin-bottom: .45rem; color: var(--blue); }
+  .card p { color: var(--muted); font-size: .92rem; line-height: 1.5; }
+  .card .icon { display: flex; justify-content: center; margin-bottom: .6rem; }
+  .card .icon svg { width: 36px; height: 36px; filter: drop-shadow(0 0 8px rgba(255,179,71,.35)); }
+
+  .bignum {
+    font-size: clamp(4rem, 12vw, 9rem); font-weight: 800; line-height: 1; letter-spacing: -.03em;
+    color: var(--amber); text-shadow: 0 0 42px rgba(255,160,60,.35); font-variant-numeric: tabular-nums;
+  }
+  .bignum.blue { color: var(--blue); text-shadow: 0 0 42px rgba(77,178,255,.35); }
+  .bignum.red { color: var(--red); text-shadow: 0 0 42px rgba(255,93,108,.3); }
+  .compare { display: flex; align-items: center; gap: clamp(1.5rem, 6vw, 5rem); margin-top: 1rem; flex-wrap: wrap; justify-content: center; }
+  .vs { font-size: 1.2rem; color: var(--muted); letter-spacing: .2em; }
+  .arrow-down { color: var(--red); font-size: 2.4rem; display: inline-block; animation: dip 1.8s ease-in-out infinite; }
+  @keyframes dip { 0%,100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
+
+  .chart { width: min(760px, 86vw); margin-top: 2rem; text-align: left; }
+  .bar-row { display: grid; grid-template-columns: 110px 1fr 90px; align-items: center; gap: 1rem; margin: .85rem 0; }
+  .bar-row .label { color: var(--ink); font-size: .98rem; text-align: right; }
+  .bar-row .val { color: var(--muted); font-variant-numeric: tabular-nums; font-size: .95rem; }
+  .track { height: 26px; background: rgba(255,255,255,.05); border-radius: 8px; overflow: hidden; }
+  .fill {
+    height: 100%; width: 0; border-radius: 8px;
+    background: linear-gradient(90deg, var(--blue-deep), var(--blue));
+    box-shadow: 0 0 16px rgba(77,178,255,.35);
+  }
+  .fill.amber { background: linear-gradient(90deg, var(--orange), var(--amber)); box-shadow: 0 0 16px rgba(255,160,60,.35); }
+  .slide.active .fill { width: var(--w); transition: width 1.3s cubic-bezier(.22,1,.36,1); transition-delay: var(--d, .3s); }
+  .chart-title { color: var(--muted); font-size: .85rem; letter-spacing: .15em; text-transform: uppercase; margin: 1.6rem 0 .4rem; }
+
+  .diverge { width: min(720px, 86vw); margin-top: 2rem; }
+  .d-row { display: grid; grid-template-columns: 1fr 120px 1fr; align-items: center; gap: .8rem; margin: .8rem 0; }
+  .d-row .name { font-size: .98rem; }
+  .d-track { height: 24px; display: flex; align-items: center; }
+  .d-track.neg { justify-content: flex-end; }
+  .d-fill { height: 100%; width: 0; border-radius: 7px; }
+  .d-fill.pos { background: linear-gradient(90deg, var(--blue-deep), var(--green)); box-shadow: 0 0 14px rgba(79,224,168,.3); }
+  .d-fill.neg { background: linear-gradient(90deg, var(--red), var(--orange)); box-shadow: 0 0 14px rgba(255,93,108,.3); }
+  .slide.active .d-fill { width: var(--w); transition: width 1.2s cubic-bezier(.22,1,.36,1); transition-delay: var(--d, .3s); }
+  .zero-line { width: 2px; height: 100%; background: rgba(255,255,255,.2); margin: 0 auto; }
+
+  .donut-wrap { position: relative; width: clamp(200px, 28vw, 280px); margin: 1.4rem auto 0; }
+  .donut { width: 100%; transform: rotate(-90deg); }
+  .donut .bg { fill: none; stroke: rgba(255,255,255,.07); stroke-width: 14; }
+  .donut .fg {
+    fill: none; stroke: url(#donutGrad); stroke-width: 14; stroke-linecap: round;
+    stroke-dasharray: 100; stroke-dashoffset: 100;
+  }
+  .slide.active .donut .fg { stroke-dashoffset: 30; transition: stroke-dashoffset 1.6s cubic-bezier(.22,1,.36,1) .4s; }
+  .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+  .line-chart { width: min(720px, 86vw); margin-top: 1.6rem; }
+  .line-chart .curve {
+    fill: none; stroke: url(#lineGrad); stroke-width: 4; stroke-linecap: round;
+    stroke-dasharray: 1; stroke-dashoffset: 1;
+    filter: drop-shadow(0 0 8px rgba(77,178,255,.6));
+  }
+  .slide.active .line-chart .curve { stroke-dashoffset: 0; transition: stroke-dashoffset 2.2s ease .4s; }
+  .line-chart .area { fill: url(#areaGrad); opacity: 0; }
+  .slide.active .line-chart .area { opacity: 1; transition: opacity 1.2s ease 1.6s; }
+  .line-chart .dot { fill: var(--amber); opacity: 0; }
+  .slide.active .line-chart .dot { opacity: 1; transition: opacity .4s ease 2.4s; }
+  .slide.active .dot-pulse { animation: dotpulse 2s ease-in-out infinite 2.6s; }
+  @keyframes dotpulse { 0%,100% { r: 7; } 50% { r: 10; } }
+
+  .molecule { width: clamp(150px, 22vw, 220px); margin: 1rem 0; }
+  .molecule .bond { stroke: rgba(143,160,196,.6); stroke-width: 3; }
+  .molecule .atom-c { fill: url(#cGrad); }
+  .molecule .atom-h { fill: #d7e6ff; }
+  .molecule .h { transform-box: view-box; transform-origin: 110px 110px; animation: orbit 9s linear infinite; }
+  .molecule .h2 { animation-duration: 12s; animation-direction: reverse; }
+  @keyframes orbit { to { transform: rotate(360deg); } }
+  .molecule text { font-size: 15px; font-weight: 700; fill: #0a0f1e; text-anchor: middle; }
+
+  .takeaways { text-align: left; max-width: 720px; margin-top: 1.6rem; }
+  .takeaways li {
+    list-style: none; margin: 1.05rem 0; padding-left: 2.2rem; position: relative;
+    color: #cdd9f2; font-size: clamp(.98rem, 1.9vw, 1.15rem); line-height: 1.5;
+  }
+  .takeaways li::before {
+    content: ""; position: absolute; left: 0; top: .35em; width: 12px; height: 12px;
+    border-radius: 3px; background: linear-gradient(135deg, var(--blue), var(--amber));
+    transform: rotate(45deg); box-shadow: 0 0 12px rgba(255,170,80,.5);
+  }
+  .step-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; border-radius: 50%; margin-bottom: .8rem;
+    font-size: 1.25rem; font-weight: 800; color: #0a0f1e;
+    background: linear-gradient(135deg, var(--blue), var(--amber));
+    box-shadow: 0 0 18px rgba(255,170,80,.35);
+  }
+  .chain { display: flex; align-items: stretch; justify-content: center; gap: .5rem; margin-top: 2rem; flex-wrap: wrap; }
+  .chain .card { min-width: 150px; max-width: 205px; padding: 1.1rem 1.1rem; }
+  .chain .link { display: flex; align-items: center; }
+  .chain .link svg { width: 30px; height: 30px; animation: nudge 1.6s ease-in-out infinite; }
+  @keyframes nudge { 0%,100% { transform: translateX(0); opacity: .5; } 50% { transform: translateX(5px); opacity: 1; } }
+  .quiz { display: flex; flex-direction: column; gap: 1rem; width: min(760px, 86vw); margin-top: 1.6rem; }
+  .q {
+    background: var(--card); border: 1px solid var(--stroke); border-radius: 16px;
+    padding: 1.1rem 1.3rem; cursor: pointer; text-align: left;
+    transition: border-color .3s ease, background .3s ease;
+  }
+  .q:hover { border-color: rgba(77,178,255,.5); }
+  .q .q-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: 1.02rem; }
+  .q .badge {
+    flex-shrink: 0; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--blue); border: 1px solid rgba(77,178,255,.4); border-radius: 20px; padding: .25rem .7rem;
+    transition: all .3s ease;
+  }
+  .q.open { border-color: rgba(79,224,168,.55); background: rgba(79,224,168,.05); }
+  .q.open .badge { color: var(--green); border-color: rgba(79,224,168,.5); }
+  .q .a { max-height: 0; overflow: hidden; opacity: 0; color: var(--muted); line-height: 1.55; font-size: .95rem; transition: max-height .5s ease, opacity .5s ease, margin .5s ease; }
+  .q.open .a { max-height: 160px; opacity: 1; margin-top: .7rem; }
+  .q .a strong { color: var(--green); }
+  .sources { margin-top: 2rem; color: var(--muted); font-size: .78rem; max-width: 70ch; line-height: 1.6; }
+
+  #hud {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 15;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.1rem 1.6rem; pointer-events: none;
+  }
+  #counter { color: var(--muted); font-size: .9rem; letter-spacing: .15em; font-variant-numeric: tabular-nums; }
+  #hint { color: var(--muted); font-size: .8rem; opacity: .7; }
+  #hint kbd {
+    border: 1px solid var(--stroke); border-radius: 5px; padding: 1px 7px;
+    font-family: inherit; background: rgba(255,255,255,.05);
+  }
+  .nav-btns { display: flex; gap: .6rem; pointer-events: auto; }
+  .nav-btns button {
+    width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
+    border: 1px solid var(--stroke); background: var(--card); color: var(--ink); font-size: 1.1rem;
+    backdrop-filter: blur(8px); transition: all .25s ease;
+  }
+  .nav-btns button:hover { background: rgba(255,179,71,.18); border-color: var(--amber); transform: scale(1.1); }
+  .nav-btns button:active { transform: scale(.95); }
+  #dots { position: fixed; right: 1.4rem; top: 50%; transform: translateY(-50%); z-index: 15; display: flex; flex-direction: column; gap: .7rem; }
+  #dots button {
+    width: 9px; height: 9px; border-radius: 50%; border: none; cursor: pointer;
+    background: rgba(255,255,255,.2); transition: all .3s ease; padding: 0;
+  }
+  #dots button.on { background: var(--amber); transform: scale(1.5); box-shadow: 0 0 10px rgba(255,179,71,.7); }
+  @media (max-width: 640px) { #dots, #hint { display: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="flameOuter" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#1e6fd9"/><stop offset="45%" stop-color="#4db2ff"/>
+      <stop offset="75%" stop-color="#ffb347"/><stop offset="100%" stop-color="#ff7a3d"/>
+    </linearGradient>
+    <linearGradient id="flameInner" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#ffb347"/><stop offset="100%" stop-color="#fff3d6"/>
+    </linearGradient>
+    <linearGradient id="donutGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4db2ff"/><stop offset="100%" stop-color="#ffb347"/>
+    </linearGradient>
+    <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#4db2ff"/><stop offset="100%" stop-color="#ffb347"/>
+    </linearGradient>
+    <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgba(77,178,255,.25)"/><stop offset="100%" stop-color="rgba(77,178,255,0)"/>
+    </linearGradient>
+    <radialGradient id="cGrad" cx=".35" cy=".3" r="1">
+      <stop offset="0%" stop-color="#7cc4ff"/><stop offset="100%" stop-color="#1e6fd9"/>
+    </radialGradient>
+  </defs>
+</svg>
+
+<section class="slide">
+  <div class="flame-wrap" data-animate style="--d:.05s">
+    <div class="ring"></div><div class="ring r2"></div>
+    <svg class="flame" viewBox="0 0 100 130">
+      <path class="outer" fill="url(#flameOuter)" d="M50 4 C58 30 84 44 84 78 A34 34 0 0 1 16 78 C16 58 30 52 32 36 C40 46 44 46 44 46 C40 30 46 14 50 4 Z"/>
+      <path class="inner" fill="url(#flameInner)" d="M50 52 C56 66 68 72 68 90 A18 18 0 0 1 32 90 C32 76 44 70 50 52 Z"/>
+    </svg>
+  </div>
+  <h1 data-animate style="--d:.35s">Байгалийн хий</h1>
+  <p class="sub" data-animate style="--d:.55s;margin-top:1.2rem">Энэ юу вэ, газраас гэрт яаж ирдэг вэ, үнэ яагаад өөр өөр байдаг вэ,<br>агаар мандалд ямар нөлөөтэй вэ — төгсгөлд нь асуулттай богино хичээл.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker" data-animate style="--d:.05s">Эхлэхийн өмнө</div>
+  <h2 data-animate style="--d:.15s">Юу суралцах вэ</h2>
+  <ul class="takeaways">
+    <li data-animate style="--d:.35s">Байгалийн хий <span class="blue">юу вэ</span>, газрын доор хэдэн сая жилд <span class="blue">яаж үүсдэг</span> вэ</li>
+    <li data-animate style="--d:.5s">Хий <span class="accent">газраас гэрт хүртэл</span> яаж зөөгддөг вэ — −162°C-д яагаад хөргдөг вэ</li>
+    <li data-animate style="--d:.65s">Тоог унших арга: <span class="blue">bcm, MMBtu, Tcf</span> — жилд гаргах хий ба газарт үлдсэн нөөц</li>
+    <li data-animate style="--d:.8s">Агаарын дулааралд яагаад аюултай вэ — <span class="accent">метан алдагдах</span> гэдэг юу вэ</li>
+  </ul>
+  <p class="sub" data-animate style="--d:1s;margin-top:1.4rem">Дараа нь сүүлийн жилийн бодит тоог харж, төгсгөлд нь шалгацгаая.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker" data-animate style="--d:.05s">01 · Хий гэж юу вэ</div>
+  <h2 data-animate style="--d:.15s">Байгалийн хий гэдэг юу вэ?</h2>
+  <svg class="molecule" viewBox="0 0 220 220" data-animate style="--d:.3s">
+    <g class="h"><line class="bond" x1="110" y1="110" x2="110" y2="34"/><circle class="atom-h" cx="110" cy="28" r="19"/><text x="110" y="33">H</text></g>
+    <g class="h h2"><line class="bond" x1="110" y1="110" x2="186" y2="110"/><circle class="atom-h" cx="192" cy="110" r="19"/><text x="192" y="115">H</text></g>
+    <g class="h"><line class="bond" x1="110" y1="110" x2="110" y2="186"/><circle class="atom-h" cx="110" cy="192" r="19"/><text x="110" y="197">H</text></g>
+    <g class="h h2"><line class="bond" x1="110" y1="110" x2="34" y2="110"/><circle class="atom-h" cx="28" cy="110" r="19"/><text x="28" y="115">H</text></g>
+    <circle class="atom-c" cx="110" cy="110" r="30"/>
+    <text x="110" y="116" style="fill:#fff">C</text>
+  </svg>
+  <p class="sub" data-animate style="--d:.45s">Ихэнх хэсэг нь метан (CH₄): нүүрстөрөгчийн 1, устөрөгчийн 4 атом. Өнгөгүй, үнэгүй байдаг.<br>Гэхдээ аюулыг мэдэхийн тулд онцгой үнэртэй зүйл хийд оруулж чихдэг.</p>
+  <div class="cards">
+    <div class="card" data-animate style="--d:.6s"><span class="icon"><svg viewBox="0 0 24 24"><path d="M13 2 L4 14 h6 l-1 8 9-12 h-6 z" fill="#ffb347"/></svg></span><h3>Цахилгаан</h3><p>Цахилгаан станцууд шатаалдаг. Гэхдээ нар, салхины хямд цахилгаантай өрсөлдөх болсон.</p></div>
+    <div class="card" data-animate style="--d:.75s"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#4db2ff" stroke-width="1.6" stroke-linejoin="round"><path d="M3 21 V10 l5 3 V10 l5 3 V10 l6 3.6 V21 Z M2 21 h20 M6 10 V4 h3 v6"/></svg></span><h3>Үйлдвэр</h3><p>Дулаан ба түүхий эд: бордоо, химийн зүйл, шатахуун гаргаж авна.</p></div>
+    <div class="card" data-animate style="--d:.9s"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="1.6" stroke-linejoin="round"><path d="M3 11 L12 3 l9 8 M5 10 v10 h14 V10 M10 20 v-6 h4 v6"/></svg></span><h3>Барилга</h3><p>Өрх, байшин халаах — 2025 онд хэрэглээг хамгийн их өсгөсэн зүйл.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker" data-animate style="--d:.05s">02 · Яаж үүсдэг вэ</div>
+  <h2 data-animate style="--d:.15s">Газрын доор дарж, халааж, сая сая жил</h2>
+  <p class="sub" data-animate style="--d:.3s">Байгалийн хий бол хадгалагдсан хуучны нарны энерги. Гурван алхамаар үүснэ:</p>
+  <div class="cards">
+    <div class="card" data-animate style="--d:.5s"><span class="step-num">1</span><h3>Дарагдах</h3><p>Жижиг далайн амьтад үхээд шавар, элсэнд дарагдаж хадгалагдана.</p></div>
+    <div class="card" data-animate style="--d:.7s"><span class="step-num">2</span><h3>Халж, дарагдах</h3><p>Илүү гүн дарагдах тусам дарамт, дулаан нэмэгдэж, тэр зүйлс хэдэн сая жилд метан болон хувирна.</p></div>
+    <div class="card" data-animate style="--d:.9s"><span class="step-num">3</span><h3>Түгжрэх</h3><p>Хий дээш хөвөх боловч агаар нэвтрүүлдэггүй хатуу чулуу сааж өгнө. Тэнд бид өрөмддөг.</p></div>
+  </div>
+  <p class="sub" data-animate style="--d:1.15s;margin-top:1.4rem">Тиймээс үүнийг <span class="accent">уулзрын түлш</span> гэдэг — бид байгаль бүтээснээс<br>хамаагүй хурдан шатааж дуусгаж байна. Тиймээч <span class="accent">мөхөстэй</span>.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker" data-animate style="--d:.05s">03 · Замын дагуу</div>
+  <h2 data-animate style="--d:.15s">Газраас гэрт хүртэлх зам</h2>
+  <div class="chain">
+    <div class="card" data-animate style="--d:.35s"><span class="step-num">1</span><h3>Гаргаж авах</h3><p>Өрөм хаданд нүх гаргаж хийг авна. Хавдарт шахагдсан хийг усны хүчтэй даралтаар салгаж авдаг.</p></div>
+    <div class="link" data-animate style="--d:.5s"><svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="2" stroke-linecap="round"><path d="M4 12 h14 M13 6 l6 6 -6 6"/></svg></div>
+    <div class="card" data-animate style="--d:.65s"><span class="step-num">2</span><h3>Цэвэрлэх</h3><p>Ус, хүхэр зэрэг хийд хэрэггүй зүйлийг нь салгаж авна. Тэгж байж аюулгүй, цэвэр шатна.</p></div>
+    <div class="link" data-animate style="--d:.8s"><svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="2" stroke-linecap="round"><path d="M4 12 h14 M13 6 l6 6 -6 6"/></svg></div>
+    <div class="card" data-animate style="--d:.95s"><span class="step-num">3</span><h3>Зөөх</h3><p>Газар дээрээр хоолойгоор явуулна. Далайгээр явах бол −162°C болгон хөргөж шингээлгүүлнэ — эзлэхүүн нь ~600 дахин багасна.</p></div>
+    <div class="link" data-animate style="--d:1.1s"><svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="2" stroke-linecap="round"><path d="M4 12 h14 M13 6 l6 6 -6 6"/></svg></div>
+    <div class="card" data-animate style="--d:1.25s"><span class="step-num">4</span><h3>Хэрэглэх</h3><p>Цахилгаан станц, үйлдвэр, халаалт, гал тогоо. Хүргэхээсээ өмнө буцааж хий болгоно.</p></div>
+  </div>
+  <p class="sub" data-animate style="--d:1.5s;margin-top:1.4rem">Гол санаа: хийг зөөх нь хэцүү. <span class="blue">Шингээрүүлсэн хий (LNG) бол зөөвөрлөхөөр болгосон хий</span> —<br>хөргөж багасгаж, онгоцоор зөөж, хүлээн аваад буцааж халаана.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker" data-animate style="--d:.05s">04 · Хэмжих нэгж</div>
+  <h2 data-animate style="--d:.15s">Тоог хэрхэн унших вэ</h2>
+  <div class="cards">
+    <div class="card" data-animate style="--d:.4s"><h3>bcm</h3><p><strong>Тэрбум шоо метр</strong> — эзлэхүүний нэгж. Жилд гаргах, хэрэглэх хийг эсрэгээр илэрхийлнэ.<br><br>1 bcm ≈ 35.3 тэрбум шоо хөш.</p></div>
+    <div class="card" data-animate style="--d:.6s"><h3>MMBtu</h3><p><strong>Сая дулааны нэгж</strong> — эзлэхүүн биш, энерги. АНУ-д үнийг $/MMBtu-ээр өгдөг.<br><br>Нэг MMBtu ≈ 28 м³ хийний энерги.</p></div>
+    <div class="card" data-animate style="--d:.8s"><h3>Tcf</h3><p><strong>Триллион шоо хөш</strong> — газарт үлдсэн хий буюу нөөцийг илэрхийлэх нэгж.</p></div>
+  </div>
+  <p class="sub" data-animate style="--d:1.05s;margin-top:1.4rem"><span class="accent">Жилд гаргах хий</span> бол урсгал. <span class="blue">Нөөц</span> бол газарт үлдсэн зүйл.<br>Иран асар их нөөцтэй боловч жилд бага гаргаж авдаг — үүний жишээ.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker" data-animate style="--d:.05s">05 · Өдөр тутамд</div>
+  <h2 data-animate style="--d:.15s">Хий хаана далд явдаг вэ</h2>
+  <p class="sub" data-animate style="--d:.3s">Хий зөвхөн станц, үйлдвэрт хэрэглэгддэггүй — өглөө босоод л уулздаг.</p>
+  <div class="cards">
+    <div class="card" data-animate style="--d:.5s"><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3c2 3 4 4.5 4 7.5a4 4 0 0 1-8 0C8 7.5 10 6 12 3z" fill="#ffb347"/></svg></span><h3>Гал тогоо</h3><p>Халуун ус, хоол болгох — олон газрын гэрт ашиглах хамгийн түгээмэл арга.</p></div>
+    <div class="card" data-animate style="--d:.65s"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#4db2ff" stroke-width="1.6" stroke-linejoin="round"><path d="M5 8h14v9H5z M8 8v9 M11 8v9 M14 8v9 M17 8v9 M7 8V5h10v3"/></svg></span><h3>Халаалт</h3><p>Өвөл гэрийг дулаан байлгуулах пүрш, халаагуур хий шатаалдаг.</p></div>
+    <div class="card" data-animate style="--d:.8s"><span class="icon"><svg viewBox="0 0 24 24"><path d="M13 2 L4 14 h6 l-1 8 9-12 h-6 z" fill="#ffb347"/></svg></span><h3>Цахилгаан</h3><p>Гэрэл, цонх, хөргөгч, утас — дэлхийн цахилгааны ~23% нь хийн станцаас ирдэг.</p></div>
+    <div class="card" data-animate style="--d:.95s"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#4fe0a8" stroke-width="1.6" stroke-linejoin="round"><path d="M12 21v-7 M12 14c0-4 3-6 6-6 0 4-2 6-6 6z M12 12c0-3-2-5-5-5 0 3 2 5 5 5z"/></svg></span><h3>Хоол ба эд зүйл</h3><p>Бордоо хийнээс хийгддэг. Мөн хуванцар, бэлэн хувцас, эм гаргахад ашиглана.</p></div>
+  </div>
+  <p class="sub" data-animate style="--d:1.2s;margin-top:1.4rem">Өдрийг чинь бод: гэрэл асах, ус халах, хоол болох — гурвуулаа ихэнх улсад <span class="accent">хийн ачаар</span> явдаг.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker" data-animate style="--d:.05s">06 · Төгсгөл нь юу вэ</div>
+  <h2 data-animate style="--d:.15s">Хий гэрт хүрэхгүй бол</h2>
+  <div class="chain">
+    <div class="card" data-animate style="--d:.35s"><span class="step-num">1</span><h3>Хүйтэн</h3><p>Өвөл пүрш ажиллахгүй. Гэр хурдан хөшнө, хоолой хөлдөнө.</p></div>
+    <div class="link" data-animate style="--d:.5s"><svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="2" stroke-linecap="round"><path d="M4 12 h14 M13 6 l6 6 -6 6"/></svg></div>
+    <div class="card" data-animate style="--d:.65s"><span class="step-num">2</span><h3>Гэрлийн огтлолцол</h3><p>Хийн станц зогосвол цахилгаан цөөрч, бүс нутгаар гэрэл унана.</p></div>
+    <div class="link" data-animate style="--d:.8s"><svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="2" stroke-linecap="round"><path d="M4 12 h14 M13 6 l6 6 -6 6"/></svg></div>
+    <div class="card" data-animate style="--d:.95s"><span class="step-num">3</span><h3>Хоол багасна</h3><p>Бордооны үйлдвэр зогсоход тарим буурч, хүнсний үнэ огцом нэмэгдэнэ.</p></div>
+    <div class="link" data-animate style="--d:1.1s"><svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="2" stroke-linecap="round"><path d="M4 12 h14 M13 6 l6 6 -6 6"/></svg></div>
+    <div class="card" data-animate style="--d:1.25s"><span class="step-num">4</span><h3>Солих зам хайна</h3><p>Нар, салхи, цахилгаан халаалт, дулаан шугам — эдгээр рүү шилжих хэрэгтэй болно.</p></div>
+  </div>
+  <p class="sub" data-animate style="--d:1.5s;margin-top:1.4rem">Иймээс хийг <span class="blue">"гүрээний түлш"</span> гэдэг: бохирдуулдаг боловч<br>хоол, дулаан, цахилгааны аюулгүй байдлыг барьж байдаг.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker" data-animate style="--d:.05s">07 · Аюулгүй байдал</div>
+  <h2 data-animate style="--d:.15s">Гэрт үнэр мэдэрвэл юу хийх вэ</h2>
+  <p class="sub" data-animate style="--d:.3s">Хийнд онцгой үнэр оруулж чихсэн гэдгийг санаарай — тэр үнэр нь анхааруулга юм.</p>
+  <ul class="takeaways">
+    <li data-animate style="--d:.5s"><span class="accent">Гал, үнсэг, шаталт зогсоо.</span> Мацаг, гал, тамхи хэрэггүй.</li>
+    <li data-animate style="--d:.65s"><span class="accent">Цахилгааны саар дарж болохгүй.</span> Бага үсрэлт гарах эрсдэлтэй — гэрэл, асааралт, залгуурт хүрэхгүй.</li>
+    <li data-animate style="--d:.8s"><span class="blue">Цонх, хаалга нээж салхинд гарга.</span> Хий хөнгөн тул дээш хөөрч, гадагшлах хамгийн хурдан зам нь энэ.</li>
+    <li data-animate style="--d:.95s"><span class="blue">Гэрээс гар, гадаа нь дуудлага хий.</span> Хийн алба, тусгаархай дугаарт гадаа тусгаж байхдаа залга.</li>
+    <li data-animate style="--d:1.1s"><span class="accent">Салхивч сайтай байлга.</span> Муу шаталтаас харахгүй, үнэгүй аюултай хий үүсдэг — тэр нь амьсгалд хортой.</li>
+  </ul>
+  <p class="sub" data-animate style="--d:1.3s;margin-top:1.4rem">Эдгээр дүрэм нь асуудлыг <span class="blue">осолгүй</span> зогсоогохын тулд байдаг.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker" data-animate style="--d:.05s">08 · Сонирхолтой хэсэг</div>
+  <h2 data-animate style="--d:.15s">Өсөлтийг үйлдвэр биш, халаалт хийсэн</h2>
+  <div class="donut-wrap" data-animate style="--d:.3s">
+    <svg class="donut" viewBox="0 0 140 140">
+      <circle class="bg" cx="70" cy="70" r="54" pathLength="100"/>
+      <circle class="fg" cx="70" cy="70" r="54" pathLength="100"/>
+    </svg>
+    <div class="donut-center">
+      <div class="bignum" style="font-size:clamp(2.6rem,6vw,4rem)"><span class="count" data-target="70" data-decimals="0">0</span><span style="font-size:.5em">%</span></div>
+    </div>
+  </div>
+  <p class="sub" data-animate style="--d:.55s;margin-top:1.4rem">2025 оны өсөлтийн <span class="accent">70%</span> нь барилгын халаалтаас ирсэн — АНУ ба Европт өвөл хүйтэн байсан.<br>Үйлдвэр өсөхгүй байж, цахилгаан станцын хэрэглээ 1%-иас бага нэмэгдсэн.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker" data-animate style="--d:.05s">09 · Үнэ</div>
+  <h2 data-animate style="--d:.15s">Америкийн хий хямд, Европынх үсрэнгүй</h2>
+  <div class="bignum blue" data-animate style="--d:.3s;font-size:clamp(3rem,8vw,5.5rem)">$<span class="count" data-target="3.40" data-decimals="2">0</span><span style="font-size:.35em;color:var(--muted)"> /MMBtu</span></div>
+  <p class="sub" data-animate style="--d:.45s;margin-top:.5rem">Henry Hub — АНУ-ын үнийн жишиг, 2026 оны 12 сарын 1 · IEA 2027 онд ~$2.88–3.28 гэж үзэж байна</p>
+  <svg class="line-chart" viewBox="0 0 700 200" data-animate style="--d:.55s">
+    <path class="area" d="M20 160 L120 150 L220 90 L320 110 L420 60 L520 95 L620 45 L680 45 L680 185 L20 185 Z"/>
+    <path class="curve" pathLength="1" d="M20 160 L120 150 L220 90 L320 110 L420 60 L520 95 L620 45 L680 45"/>
+    <circle class="dot dot-pulse" cx="680" cy="45" r="7"/>
+  </svg>
+  <div class="cards">
+    <div class="card" data-animate style="--d:.8s"><h3 style="color:var(--red)">Европ +24%</h3><p>2026 оны 3-р улиралд улс төрийн нөхцөл ба хийн саад улмаас Европт үнэ 24% үсэрч, 2022 оны шиг өндөр болсон.</p></div>
+    <div class="card" data-animate style="--d:.95s"><h3 style="color:var(--green)">Шинэ LNG давалгаа</h3><p>АНУ ба Катар 2025–2027 онд шинэ хүчин чадал ихээр нээж байгаа тул үнэ буурах магадлалтай.</p></div>
+  </div>
+  <p class="sub" data-animate style="--d:1.15s;margin-top:1.2rem">Яагаад өөр өөр вэ? Дэлхийн нэг үнэ гэж зүйл байхгүй. Хоолой бүс нутгийг тус тусад нь холбодог:<br>АНУ-д гэртээ хий их, харин Европ ба Ази онгоцны ачаанд өрсөлдөж үнэ төлдөг.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker" data-animate style="--d:.05s">10 · Аюултай хэсэг</div>
+  <h2 data-animate style="--d:.15s">Хий нь нүүрснээс цэвэр — <span class="accent">гэхдээ</span>…</h2>
+  <div class="cards">
+    <div class="card" data-animate style="--d:.35s"><div class="bignum" style="font-size:3.2rem;color:var(--green)">−<span class="count" data-target="50" data-decimals="0">0</span>%</div><p>Шатаалтад нүүрснээс 50% бага CO₂ ялгаруулна — үүнийг давуу тал гэдэг.</p></div>
+    <div class="card" data-animate style="--d:.55s"><div class="bignum" style="font-size:3.2rem"><span class="count" data-target="80" data-decimals="0">0</span>×</div><p>Метан бол 20 жилд CO₂-оос 80 дахин их дулаан түлхдэг. Алдагдал үүнийг хурдан ашиггүй болгоно.</p></div>
+    <div class="card" data-animate style="--d:.75s"><div class="bignum red" style="font-size:3.2rem">~<span class="count" data-target="3" data-decimals="0">0</span>%</div><p>Хэрэв замд алдагдах хий 3%-иас давбал хий нь нүүрснээс ч муу болно.</p></div>
+  </div>
+  <p class="sub" data-animate style="--d:1s;margin-top:1.6rem">Дундажчилбал: <span class="blue">нүүрснээс ~35% цэвэр</span> (IEA).<br>Алдагдлыг олох ба засах нь хамгийн чухал асуудал.</p>
+  <p class="sub" data-animate style="--d:1.2s;margin-top:.9rem">Яагаад 20 жил гэж хэлдэг вэ? Метан агаарт ердөө ~12 жил байдаг боловч байх хугаандаа<br>их дулаан барьдаг. 100 жилээр тооцвол ~28× болж буурна.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker" data-animate style="--d:.05s">11 · Шалгалт</div>
+  <h2 data-animate style="--d:.15s">Санаанд үлдсэн үү?</h2>
+  <p class="sub" data-animate style="--d:.3s">Эхлээд өөрөө бодож хариулгаад, дараа нь картууд дээр дарж шалгаарай.</p>
+  <div class="quiz">
+    <div class="q" data-animate style="--d:.5s" role="button" tabindex="0">
+      <div class="q-head"><span>1. Байгалийн хий юунаас бүрддэг вэ — яагаад үнэртдэг вэ?</span><span class="badge">Хариу</span></div>
+      <div class="a"><strong>Метан (CH₄).</strong> Өөрөө үнэгүй байдаг. Хэрэглэгчид мэдэж авахын тулд онцгой үнэртэй зүйл хийд оруулж чихдэг.</div>
+    </div>
+    <div class="q" data-animate style="--d:.65s" role="button" tabindex="0">
+      <div class="q-head"><span>2. Яагаад −162°C болгож хөргдөг вэ?</span><span class="badge">Хариу</span></div>
+      <div class="a"><strong>Эзлэхүүн нь ~600 дахин багасдаг.</strong> Шингэрүүлсэн хийг онгоцоор ачаад, хүлээн аваад буцааж халааж дахин хий болгоно.</div>
+    </div>
+    <div class="q" data-animate style="--d:.8s" role="button" tabindex="0">
+      <div class="q-head"><span>3. Нүүрснээс 50% цэвэр гэдгийг юу устгаж болох вэ?</span><span class="badge">Хариу</span></div>
+      <div class="a"><strong>3%-иас дээш метаны алдагдал.</strong> Метан нь 20 жилд CO₂-оос 80 дахин их дулаан түлхдэг тул алдагдал их байвал ашиггүй.</div>
+    </div>
+    <div class="q" data-animate style="--d:.95s" role="button" tabindex="0">
+      <div class="q-head"><span>4. АНУ хамгийн их гаргаж авах боловч нөөцөөр тэргүүлэхгүй. Яагаад?</span><span class="badge">Хариу</span></div>
+      <div class="a"><strong>Гаргаж авах ба нөөц бол өөр өөр зүйл.</strong> АНУ хавдар дээрээ ихээр гаргадаг; Орос, Иран, Катар газарт илүү их хэмжээний хий үлдээсэн.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker" data-animate style="--d:.05s">12 · Дүгнэлт</div>
+  <h2 data-animate style="--d:.15s">Товчхондоо</h2>
+  <ul class="takeaways">
+    <li data-animate style="--d:.35s">Хий бол <span class="blue">газрын доор сая сая жилд дарж бүтсэн</span> хязгаартай түлш — бид түүнээс хамаагүй хурдан шатааж байна.</li>
+    <li data-animate style="--d:.5s"><span class="accent">Гал тогоо, халаалт, цахилгаан, бордоо</span> — өдөр тутмын амьдрал хийнээс шууд хамаарч явна.</li>
+    <li data-animate style="--d:.65s">2025–2027 оны <span class="blue">шинэ LNG</span> үнэ буулгах хүчтэй, гэхдээ улс төр тоог үргэлжлүүлэн өөрчилнө.</li>
+    <li data-animate style="--d:.8s">Хий аюулгүй эсэх нь зөвхөн <span class="accent">метаны алдагдлыг хянахаас</span> хамаарна.</li>
+  </ul>
+  <p class="sources" data-animate style="--d:1s">Эх сурвалж: IEA Global Energy Review 2026 · IEA Gas Market Reports Q2/Q3 2026 · IEA World Energy Outlook 2026 · IEA Global Methane Tracker 2025 · EIA Short-Term Energy Outlook · Enerdata · Worldometer · Trading Economics (2026-12-01)</p>
+</section>
+
+<div id="hud">
+  <span id="counter">01 / 09</span>
+  <span id="hint"><kbd>←</kbd> <kbd>→</kbd> шилжих · <kbd>Home</kbd> <kbd>End</kbd> үсрэх</span>
+  <div class="nav-btns">
+    <button id="prev" aria-label="Өмнөх слайд">←</button>
+    <button id="next" aria-label="Дараах слайд">→</button>
+  </div>
+</div>
+<div id="dots"></div>
+
+<script>
+const slides = [...document.querySelectorAll('.slide')];
+const dotsBox = document.getElementById('dots');
+const counter = document.getElementById('counter');
+const progress = document.getElementById('progress');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let current = -1;
+
+slides.forEach((_, i) => {
+  const b = document.createElement('button');
+  b.setAttribute('aria-label', 'Слайд ' + (i + 1) + '- руу шилжих');
+  b.addEventListener('click', () => goTo(i));
+  dotsBox.appendChild(b);
+});
+const dots = [...dotsBox.children];
+
+function countUp(el) {
+  const target = parseFloat(el.dataset.target);
+  const decimals = +el.dataset.decimals;
+  const prefix = el.dataset.prefix || '';
+  if (reduced) { el.textContent = prefix + target.toFixed(decimals); return; }
+  const dur = 1500, t0 = performance.now();
+  function tick(t) {
+    const p = Math.min((t - t0) / dur, 1);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = prefix + (target * eased).toFixed(decimals);
+    if (p < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+function goTo(i) {
+  i = Math.max(0, Math.min(slides.length - 1, i));
+  if (i === current) return;
+  const prev = slides[current];
+  if (prev) {
+    prev.classList.remove('active');
+    prev.querySelectorAll('.count').forEach(el => { el.textContent = (el.dataset.prefix || '') + (0).toFixed(+el.dataset.decimals); });
+  }
+  current = i;
+  const slide = slides[i];
+  slide.classList.remove('active');
+  void slide.offsetWidth;
+  slide.classList.add('active');
+  slide.querySelectorAll('.count').forEach(el => setTimeout(() => countUp(el), 450));
+  counter.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+  progress.style.width = ((i + 1) / slides.length * 100) + '%';
+  dots.forEach((d, j) => d.classList.toggle('on', j === i));
+}
+
+document.getElementById('next').addEventListener('click', () => goTo(current + 1));
+document.getElementById('prev').addEventListener('click', () => goTo(current - 1));
+document.addEventListener('keydown', e => {
+  if (['ArrowRight', 'ArrowDown', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); goTo(current + 1); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); goTo(current - 1); }
+  else if (e.key === 'Home') goTo(0);
+  else if (e.key === 'End') goTo(slides.length - 1);
+});
+let touchX = null;
+document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, { passive: true });
+document.addEventListener('touchend', e => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  if (Math.abs(dx) > 60) goTo(current + (dx < 0 ? 1 : -1));
+  touchX = null;
+}, { passive: true });
+
+document.querySelectorAll('.q').forEach(q => {
+  const toggle = () => q.classList.toggle('open');
+  q.addEventListener('click', toggle);
+  q.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); toggle(); }
+    e.stopPropagation();
+  });
+});
+
+goTo(0);
+</script>
+</body>
+</html>
