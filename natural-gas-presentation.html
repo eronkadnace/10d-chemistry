@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Байгалийн хий — хөдөлгөөнт хичээл</title>
+<title>Байгалийн хий — хичээл</title>
 <style>
   :root {
     --bg: #0a0f1e;
@@ -152,7 +152,7 @@
   .slide.active .donut .fg { stroke-dashoffset: 30; transition: stroke-dashoffset 1.6s cubic-bezier(.22,1,.36,1) .4s; }
   .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 
-  .line-chart { width: min(720px, 86vw); margin-top: 1.6rem; }
+  .line-chart { width: min(720px, 86vw); aspect-ratio: 700 / 200; flex: none; margin-top: 1.6rem; }
   .line-chart .curve {
     fill: none; stroke: url(#lineGrad); stroke-width: 4; stroke-linecap: round;
     stroke-dasharray: 1; stroke-dashoffset: 1;
@@ -166,7 +166,7 @@
   .slide.active .dot-pulse { animation: dotpulse 2s ease-in-out infinite 2.6s; }
   @keyframes dotpulse { 0%,100% { r: 7; } 50% { r: 10; } }
 
-  .molecule { width: clamp(150px, 22vw, 220px); margin: 1rem 0; }
+  .molecule { width: clamp(150px, 22vw, 220px); aspect-ratio: 1; flex: none; margin: 1rem 0; }
   .molecule .bond { stroke: rgba(143,160,196,.6); stroke-width: 3; }
   .molecule .atom-c { fill: url(#cGrad); }
   .molecule .atom-h { fill: #d7e6ff; }
@@ -215,6 +215,14 @@
   .q .a { max-height: 0; overflow: hidden; opacity: 0; color: var(--muted); line-height: 1.55; font-size: .95rem; transition: max-height .5s ease, opacity .5s ease, margin .5s ease; }
   .q.open .a { max-height: 160px; opacity: 1; margin-top: .7rem; }
   .q .a strong { color: var(--green); }
+  .names { display: flex; flex-wrap: wrap; gap: .8rem; justify-content: center; margin-top: 2rem; max-width: 760px; }
+  .names span {
+    display: inline-block; padding: .75rem 1.4rem; border-radius: 999px; font-size: 1.05rem; font-weight: 600;
+    background: var(--card); border: 1px solid var(--stroke); color: var(--ink);
+    transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease;
+  }
+  .names span:hover { transform: translateY(-5px); border-color: rgba(255,179,71,.5); box-shadow: 0 10px 26px rgba(0,0,0,.4); }
+  .byline { color: var(--muted); letter-spacing: .25em; text-transform: uppercase; font-size: .95rem; margin-top: 2rem; }
   .sources { margin-top: 2rem; color: var(--muted); font-size: .78rem; max-width: 70ch; line-height: 1.6; }
 
   #hud {
@@ -292,10 +300,10 @@
   <div class="kicker" data-animate style="--d:.05s">Эхлэхийн өмнө</div>
   <h2 data-animate style="--d:.15s">Юу суралцах вэ</h2>
   <ul class="takeaways">
-    <li data-animate style="--d:.35s">Байгалийн хий <span class="blue">юу вэ</span>, газрын доор хэдэн сая жилд <span class="blue">яаж үүсдэг</span> вэ</li>
-    <li data-animate style="--d:.5s">Хий <span class="accent">газраас гэрт хүртэл</span> яаж зөөгддөг вэ — −162°C-д яагаад хөргдөг вэ</li>
+    <li data-animate style="--d:.35s">Байгалийн хий <span class="blue">юу вэ</span>, газрын доор сая сая жилийн турш <span class="blue">яаж үүсдэг</span> вэ</li>
+    <li data-animate style="--d:.5s">Хий <span class="accent">газраас гэрт хүртэл</span> яаж зөөгддөг вэ — −162°C болгож яагаад хөргөдөг вэ</li>
     <li data-animate style="--d:.65s">Тоог унших арга: <span class="blue">bcm, MMBtu, Tcf</span> — жилд гаргах хий ба газарт үлдсэн нөөц</li>
-    <li data-animate style="--d:.8s">Агаарын дулааралд яагаад аюултай вэ — <span class="accent">метан алдагдах</span> гэдэг юу вэ</li>
+    <li data-animate style="--d:.8s">Дэлхийн дулааралд яагаад нөлөөлдөг вэ — <span class="accent">метаны алдагдал</span> гэдэг юу вэ</li>
   </ul>
   <p class="sub" data-animate style="--d:1s;margin-top:1.4rem">Дараа нь сүүлийн жилийн бодит тоог харж, төгсгөлд нь шалгацгаая.</p>
 </section>
@@ -311,97 +319,97 @@
     <circle class="atom-c" cx="110" cy="110" r="30"/>
     <text x="110" y="116" style="fill:#fff">C</text>
   </svg>
-  <p class="sub" data-animate style="--d:.45s">Ихэнх хэсэг нь метан (CH₄): нүүрстөрөгчийн 1, устөрөгчийн 4 атом. Өнгөгүй, үнэгүй байдаг.<br>Гэхдээ аюулыг мэдэхийн тулд онцгой үнэртэй зүйл хийд оруулж чихдэг.</p>
+  <p class="sub" data-animate style="--d:.45s">Ихэнх хэсэг нь метан (CH₄): нүүрстөрөгчийн 1 атом, устөрөгчийн 4 атомаас бүрдэнэ. Өнгөгүй, үнэргүй байдаг.<br>Гэхдээ аюулыг мэдэхийн тулд хийд онцгой үнэртэй бодис нэмдэг.</p>
   <div class="cards">
-    <div class="card" data-animate style="--d:.6s"><span class="icon"><svg viewBox="0 0 24 24"><path d="M13 2 L4 14 h6 l-1 8 9-12 h-6 z" fill="#ffb347"/></svg></span><h3>Цахилгаан</h3><p>Цахилгаан станцууд шатаалдаг. Гэхдээ нар, салхины хямд цахилгаантай өрсөлдөх болсон.</p></div>
-    <div class="card" data-animate style="--d:.75s"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#4db2ff" stroke-width="1.6" stroke-linejoin="round"><path d="M3 21 V10 l5 3 V10 l5 3 V10 l6 3.6 V21 Z M2 21 h20 M6 10 V4 h3 v6"/></svg></span><h3>Үйлдвэр</h3><p>Дулаан ба түүхий эд: бордоо, химийн зүйл, шатахуун гаргаж авна.</p></div>
-    <div class="card" data-animate style="--d:.9s"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="1.6" stroke-linejoin="round"><path d="M3 11 L12 3 l9 8 M5 10 v10 h14 V10 M10 20 v-6 h4 v6"/></svg></span><h3>Барилга</h3><p>Өрх, байшин халаах — 2025 онд хэрэглээг хамгийн их өсгөсэн зүйл.</p></div>
+    <div class="card" data-animate style="--d:.6s"><span class="icon"><svg viewBox="0 0 24 24"><path d="M13 2 L4 14 h6 l-1 8 9-12 h-6 z" fill="#ffb347"/></svg></span><h3>Цахилгаан</h3><p>Цахилгаан станцуудад хий шатаж цахилгаан үүсгэдэг. Гэхдээ нар, салхины хямд цахилгаантай өрсөлдөх болсон.</p></div>
+    <div class="card" data-animate style="--d:.75s"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#4db2ff" stroke-width="1.6" stroke-linejoin="round"><path d="M3 21 V10 l5 3 V10 l5 3 V10 l6 3.6 V21 Z M2 21 h20 M6 10 V4 h3 v6"/></svg></span><h3>Үйлдвэр</h3><p>Дулаан ба түүхий эд: бордоо, химийн бодис, шатахуун гаргаж авна.</p></div>
+    <div class="card" data-animate style="--d:.9s"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="1.6" stroke-linejoin="round"><path d="M3 11 L12 3 l9 8 M5 10 v10 h14 V10 M10 20 v-6 h4 v6"/></svg></span><h3>Гэр, байшин</h3><p>Өрх, байшин халаах — 2025 онд хэрэглээг хамгийн их өсгөсэн салбар.</p></div>
   </div>
 </section>
 
 <section class="slide">
   <div class="kicker" data-animate style="--d:.05s">02 · Яаж үүсдэг вэ</div>
-  <h2 data-animate style="--d:.15s">Газрын доор дарж, халааж, сая сая жил</h2>
-  <p class="sub" data-animate style="--d:.3s">Байгалийн хий бол хадгалагдсан хуучны нарны энерги. Гурван алхамаар үүснэ:</p>
+  <h2 data-animate style="--d:.15s">Газрын доор: даралт, халуун, сая сая жил</h2>
+  <p class="sub" data-animate style="--d:.3s">Байгалийн хий бол хадгалагдсан эртний нарны энерги. Гурван алхамаар үүснэ:</p>
   <div class="cards">
     <div class="card" data-animate style="--d:.5s"><span class="step-num">1</span><h3>Дарагдах</h3><p>Жижиг далайн амьтад үхээд шавар, элсэнд дарагдаж хадгалагдана.</p></div>
-    <div class="card" data-animate style="--d:.7s"><span class="step-num">2</span><h3>Халж, дарагдах</h3><p>Илүү гүн дарагдах тусам дарамт, дулаан нэмэгдэж, тэр зүйлс хэдэн сая жилд метан болон хувирна.</p></div>
-    <div class="card" data-animate style="--d:.9s"><span class="step-num">3</span><h3>Түгжрэх</h3><p>Хий дээш хөвөх боловч агаар нэвтрүүлдэггүй хатуу чулуу сааж өгнө. Тэнд бид өрөмддөг.</p></div>
+    <div class="card" data-animate style="--d:.7s"><span class="step-num">2</span><h3>Халуун, даралт</h3><p>Илүү гүн дарагдах тусам даралт, дулаан нэмэгдэж, тэр үлдэгдэл сая сая жилийн турш метан болон хувирна.</p></div>
+    <div class="card" data-animate style="--d:.9s"><span class="step-num">3</span><h3>Түгжигдэх</h3><p>Хий дээш хөвөх боловч хий нэвтрүүлдэггүй хатуу чулуулаг түүнийг барьж үлдээнэ. Тэнд бид өрөмддөг.</p></div>
   </div>
-  <p class="sub" data-animate style="--d:1.15s;margin-top:1.4rem">Тиймээс үүнийг <span class="accent">уулзрын түлш</span> гэдэг — бид байгаль бүтээснээс<br>хамаагүй хурдан шатааж дуусгаж байна. Тиймээч <span class="accent">мөхөстэй</span>.</p>
+  <p class="sub" data-animate style="--d:1.15s;margin-top:1.4rem">Тиймээс үүнийг <span class="accent">сэргээгдэхгүй түлш</span> гэдэг — бид түүнийг байгалийн бүтээх хурдаас нь<br>хамаагүй хурдан шатааж байна. Иймээс <span class="accent">хязгаартай</span>.</p>
 </section>
 
 <section class="slide">
   <div class="kicker" data-animate style="--d:.05s">03 · Замын дагуу</div>
   <h2 data-animate style="--d:.15s">Газраас гэрт хүртэлх зам</h2>
   <div class="chain">
-    <div class="card" data-animate style="--d:.35s"><span class="step-num">1</span><h3>Гаргаж авах</h3><p>Өрөм хаданд нүх гаргаж хийг авна. Хавдарт шахагдсан хийг усны хүчтэй даралтаар салгаж авдаг.</p></div>
+    <div class="card" data-animate style="--d:.35s"><span class="step-num">1</span><h3>Гаргаж авах</h3><p>Газрын доорх хаданд нүх гаргаж хийг авна. Түгжигдсэн хийг усны өндөр даралтаар салгаж авдаг.</p></div>
     <div class="link" data-animate style="--d:.5s"><svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="2" stroke-linecap="round"><path d="M4 12 h14 M13 6 l6 6 -6 6"/></svg></div>
-    <div class="card" data-animate style="--d:.65s"><span class="step-num">2</span><h3>Цэвэрлэх</h3><p>Ус, хүхэр зэрэг хийд хэрэггүй зүйлийг нь салгаж авна. Тэгж байж аюулгүй, цэвэр шатна.</p></div>
+    <div class="card" data-animate style="--d:.65s"><span class="step-num">2</span><h3>Цэвэрлэх</h3><p>Ус, хүхэр зэрэг хэрэггүй хольцыг салгаж авна. Тэгж байж аюулгүй, цэвэр шатна.</p></div>
     <div class="link" data-animate style="--d:.8s"><svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="2" stroke-linecap="round"><path d="M4 12 h14 M13 6 l6 6 -6 6"/></svg></div>
-    <div class="card" data-animate style="--d:.95s"><span class="step-num">3</span><h3>Зөөх</h3><p>Газар дээрээр хоолойгоор явуулна. Далайгээр явах бол −162°C болгон хөргөж шингээлгүүлнэ — эзлэхүүн нь ~600 дахин багасна.</p></div>
+    <div class="card" data-animate style="--d:.95s"><span class="step-num">3</span><h3>Зөөх</h3><p>Хуурай газраар хоолойгоор явуулна. Далайгээр явах бол −162°C болгон хөргөж шингэрүүлнэ — эзлэхүүн нь ~600 дахин багасна.</p></div>
     <div class="link" data-animate style="--d:1.1s"><svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="2" stroke-linecap="round"><path d="M4 12 h14 M13 6 l6 6 -6 6"/></svg></div>
     <div class="card" data-animate style="--d:1.25s"><span class="step-num">4</span><h3>Хэрэглэх</h3><p>Цахилгаан станц, үйлдвэр, халаалт, гал тогоо. Хүргэхээсээ өмнө буцааж хий болгоно.</p></div>
   </div>
-  <p class="sub" data-animate style="--d:1.5s;margin-top:1.4rem">Гол санаа: хийг зөөх нь хэцүү. <span class="blue">Шингээрүүлсэн хий (LNG) бол зөөвөрлөхөөр болгосон хий</span> —<br>хөргөж багасгаж, онгоцоор зөөж, хүлээн аваад буцааж халаана.</p>
+  <p class="sub" data-animate style="--d:1.5s;margin-top:1.4rem">Гол санаа: хийг зөөх нь хэцүү. <span class="blue">Шингэрүүлсэн хий (LNG) бол зөөвөрлөхөөр болгосон хий</span> —<br>хөргөж багасгаж, усан онгоцоор зөөж, хүлээн аваад буцааж халаана.</p>
 </section>
 
 <section class="slide">
   <div class="kicker" data-animate style="--d:.05s">04 · Хэмжих нэгж</div>
   <h2 data-animate style="--d:.15s">Тоог хэрхэн унших вэ</h2>
   <div class="cards">
-    <div class="card" data-animate style="--d:.4s"><h3>bcm</h3><p><strong>Тэрбум шоо метр</strong> — эзлэхүүний нэгж. Жилд гаргах, хэрэглэх хийг эсрэгээр илэрхийлнэ.<br><br>1 bcm ≈ 35.3 тэрбум шоо хөш.</p></div>
-    <div class="card" data-animate style="--d:.6s"><h3>MMBtu</h3><p><strong>Сая дулааны нэгж</strong> — эзлэхүүн биш, энерги. АНУ-д үнийг $/MMBtu-ээр өгдөг.<br><br>Нэг MMBtu ≈ 28 м³ хийний энерги.</p></div>
-    <div class="card" data-animate style="--d:.8s"><h3>Tcf</h3><p><strong>Триллион шоо хөш</strong> — газарт үлдсэн хий буюу нөөцийг илэрхийлэх нэгж.</p></div>
+    <div class="card" data-animate style="--d:.4s"><h3>bcm</h3><p><strong>Тэрбум шоо метр</strong> — эзлэхүүний нэгж. Жилд гаргах, хэрэглэх хийг хэмжээгээр илэрхийлнэ.<br><br>1 bcm ≈ 35.3 тэрбум шоо фут.</p></div>
+    <div class="card" data-animate style="--d:.6s"><h3>MMBtu</h3><p><strong>Сая дулааны нэгж (BTU)</strong> — эзлэхүүн биш, энерги. АНУ-д үнийг $/MMBtu-ээр өгдөг.<br><br>Нэг MMBtu ≈ 28 м³ хийн энерги.</p></div>
+    <div class="card" data-animate style="--d:.8s"><h3>Tcf</h3><p><strong>Триллион шоо фут</strong> — газарт үлдсэн хий буюу нөөцийг илэрхийлэх нэгж.</p></div>
   </div>
-  <p class="sub" data-animate style="--d:1.05s;margin-top:1.4rem"><span class="accent">Жилд гаргах хий</span> бол урсгал. <span class="blue">Нөөц</span> бол газарт үлдсэн зүйл.<br>Иран асар их нөөцтэй боловч жилд бага гаргаж авдаг — үүний жишээ.</p>
+  <p class="sub" data-animate style="--d:1.05s;margin-top:1.4rem"><span class="accent">Жилд гаргах хий</span> бол урсгал. <span class="blue">Нөөц</span> бол газарт үлдсэн зүйл.<br>Иран үүний жишээ: асар их нөөцтэй боловч жилд бага гаргаж авдаг.</p>
 </section>
 
 <section class="slide">
   <div class="kicker" data-animate style="--d:.05s">05 · Өдөр тутамд</div>
-  <h2 data-animate style="--d:.15s">Хий хаана далд явдаг вэ</h2>
-  <p class="sub" data-animate style="--d:.3s">Хий зөвхөн станц, үйлдвэрт хэрэглэгддэггүй — өглөө босоод л уулздаг.</p>
+  <h2 data-animate style="--d:.15s">Хий өдөр тутамд хаана байдаг вэ</h2>
+  <p class="sub" data-animate style="--d:.3s">Хий зөвхөн станц, үйлдвэрт хэрэглэгддэггүй — өглөө босоод л хэрэглэдэг.</p>
   <div class="cards">
-    <div class="card" data-animate style="--d:.5s"><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3c2 3 4 4.5 4 7.5a4 4 0 0 1-8 0C8 7.5 10 6 12 3z" fill="#ffb347"/></svg></span><h3>Гал тогоо</h3><p>Халуун ус, хоол болгох — олон газрын гэрт ашиглах хамгийн түгээмэл арга.</p></div>
-    <div class="card" data-animate style="--d:.65s"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#4db2ff" stroke-width="1.6" stroke-linejoin="round"><path d="M5 8h14v9H5z M8 8v9 M11 8v9 M14 8v9 M17 8v9 M7 8V5h10v3"/></svg></span><h3>Халаалт</h3><p>Өвөл гэрийг дулаан байлгуулах пүрш, халаагуур хий шатаалдаг.</p></div>
-    <div class="card" data-animate style="--d:.8s"><span class="icon"><svg viewBox="0 0 24 24"><path d="M13 2 L4 14 h6 l-1 8 9-12 h-6 z" fill="#ffb347"/></svg></span><h3>Цахилгаан</h3><p>Гэрэл, цонх, хөргөгч, утас — дэлхийн цахилгааны ~23% нь хийн станцаас ирдэг.</p></div>
-    <div class="card" data-animate style="--d:.95s"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#4fe0a8" stroke-width="1.6" stroke-linejoin="round"><path d="M12 21v-7 M12 14c0-4 3-6 6-6 0 4-2 6-6 6z M12 12c0-3-2-5-5-5 0 3 2 5 5 5z"/></svg></span><h3>Хоол ба эд зүйл</h3><p>Бордоо хийнээс хийгддэг. Мөн хуванцар, бэлэн хувцас, эм гаргахад ашиглана.</p></div>
+    <div class="card" data-animate style="--d:.5s"><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3c2 3 4 4.5 4 7.5a4 4 0 0 1-8 0C8 7.5 10 6 12 3z" fill="#ffb347"/></svg></span><h3>Гал тогоо</h3><p>Халуун ус, хоол болгох — дэлхийн олон гэрт хамгийн түгээмэл хэрэглээ.</p></div>
+    <div class="card" data-animate style="--d:.65s"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#4db2ff" stroke-width="1.6" stroke-linejoin="round"><path d="M5 8h14v9H5z M8 8v9 M11 8v9 M14 8v9 M17 8v9 M7 8V5h10v3"/></svg></span><h3>Халаалт</h3><p>Өвөл гэрийг дулаан байлгах халаагуурт хий шатаадаг.</p></div>
+    <div class="card" data-animate style="--d:.8s"><span class="icon"><svg viewBox="0 0 24 24"><path d="M13 2 L4 14 h6 l-1 8 9-12 h-6 z" fill="#ffb347"/></svg></span><h3>Цахилгаан</h3><p>Гэрэл, зурагт, хөргөгч, утас — дэлхийн цахилгааны ~22% нь хийн станцаас ирдэг.</p></div>
+    <div class="card" data-animate style="--d:.95s"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#4fe0a8" stroke-width="1.6" stroke-linejoin="round"><path d="M12 21v-7 M12 14c0-4 3-6 6-6 0 4-2 6-6 6z M12 12c0-3-2-5-5-5 0 3 2 5 5 5z"/></svg></span><h3>Хоол ба эд зүйл</h3><p>Бордоо хийнээс хийгддэг. Мөн хуванцар, даавуу, эм гаргахад ашиглана.</p></div>
   </div>
-  <p class="sub" data-animate style="--d:1.2s;margin-top:1.4rem">Өдрийг чинь бод: гэрэл асах, ус халах, хоол болох — гурвуулаа ихэнх улсад <span class="accent">хийн ачаар</span> явдаг.</p>
+  <p class="sub" data-animate style="--d:1.2s;margin-top:1.4rem">Өдрөө бод: гэрэл асах, ус халах, хоол болох — эдгээрийн цаана <span class="accent">хий</span> байх нь элбэг.</p>
 </section>
 
 <section class="slide">
-  <div class="kicker" data-animate style="--d:.05s">06 · Төгсгөл нь юу вэ</div>
+  <div class="kicker" data-animate style="--d:.05s">06 · Хий зогсвол</div>
   <h2 data-animate style="--d:.15s">Хий гэрт хүрэхгүй бол</h2>
   <div class="chain">
-    <div class="card" data-animate style="--d:.35s"><span class="step-num">1</span><h3>Хүйтэн</h3><p>Өвөл пүрш ажиллахгүй. Гэр хурдан хөшнө, хоолой хөлдөнө.</p></div>
+    <div class="card" data-animate style="--d:.35s"><span class="step-num">1</span><h3>Хүйтэн</h3><p>Өвөл халаагуур ажиллахгүй. Гэр хурдан хөрнө, хоолой хөлдөнө.</p></div>
     <div class="link" data-animate style="--d:.5s"><svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="2" stroke-linecap="round"><path d="M4 12 h14 M13 6 l6 6 -6 6"/></svg></div>
-    <div class="card" data-animate style="--d:.65s"><span class="step-num">2</span><h3>Гэрлийн огтлолцол</h3><p>Хийн станц зогосвол цахилгаан цөөрч, бүс нутгаар гэрэл унана.</p></div>
+    <div class="card" data-animate style="--d:.65s"><span class="step-num">2</span><h3>Цахилгаан тасалдана</h3><p>Хийн станц зогсвол цахилгаан цөөрч, бүс нутгаар гэрэл унана.</p></div>
     <div class="link" data-animate style="--d:.8s"><svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="2" stroke-linecap="round"><path d="M4 12 h14 M13 6 l6 6 -6 6"/></svg></div>
-    <div class="card" data-animate style="--d:.95s"><span class="step-num">3</span><h3>Хоол багасна</h3><p>Бордооны үйлдвэр зогсоход тарим буурч, хүнсний үнэ огцом нэмэгдэнэ.</p></div>
+    <div class="card" data-animate style="--d:.95s"><span class="step-num">3</span><h3>Хоол багасна</h3><p>Бордооны үйлдвэр зогсоход ургац буурч, хүнсний үнэ огцом нэмэгдэнэ.</p></div>
     <div class="link" data-animate style="--d:1.1s"><svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="2" stroke-linecap="round"><path d="M4 12 h14 M13 6 l6 6 -6 6"/></svg></div>
-    <div class="card" data-animate style="--d:1.25s"><span class="step-num">4</span><h3>Солих зам хайна</h3><p>Нар, салхи, цахилгаан халаалт, дулаан шугам — эдгээр рүү шилжих хэрэгтэй болно.</p></div>
+    <div class="card" data-animate style="--d:1.25s"><span class="step-num">4</span><h3>Солих зам хайна</h3><p>Нар, салхи, цахилгаан халаалт, дулаан шугам — эдгээрийг ашиглах хэрэгтэй болно.</p></div>
   </div>
-  <p class="sub" data-animate style="--d:1.5s;margin-top:1.4rem">Иймээс хийг <span class="blue">"гүрээний түлш"</span> гэдэг: бохирдуулдаг боловч<br>хоол, дулаан, цахилгааны аюулгүй байдлыг барьж байдаг.</p>
+  <p class="sub" data-animate style="--d:1.5s;margin-top:1.4rem">Иймээс хийг <span class="blue">"шилжилтийн түлш"</span> гэдэг: бохирдуулдаг боловч<br>хоол, дулаан, цахилгааны аюулгүй байдлыг барьж байдаг.</p>
 </section>
 
 <section class="slide">
   <div class="kicker" data-animate style="--d:.05s">07 · Аюулгүй байдал</div>
-  <h2 data-animate style="--d:.15s">Гэрт үнэр мэдэрвэл юу хийх вэ</h2>
-  <p class="sub" data-animate style="--d:.3s">Хийнд онцгой үнэр оруулж чихсэн гэдгийг санаарай — тэр үнэр нь анхааруулга юм.</p>
+  <h2 data-animate style="--d:.15s">Гэрт хийн үнэр мэдэрвэл юу хийх вэ</h2>
+  <p class="sub" data-animate style="--d:.3s">Хийд онцгой үнэртэй бодис нэмсэн гэдгийг санаарай — тэр үнэр нь анхааруулга юм.</p>
   <ul class="takeaways">
-    <li data-animate style="--d:.5s"><span class="accent">Гал, үнсэг, шаталт зогсоо.</span> Мацаг, гал, тамхи хэрэггүй.</li>
-    <li data-animate style="--d:.65s"><span class="accent">Цахилгааны саар дарж болохгүй.</span> Бага үсрэлт гарах эрсдэлтэй — гэрэл, асааралт, залгуурт хүрэхгүй.</li>
-    <li data-animate style="--d:.8s"><span class="blue">Цонх, хаалга нээж салхинд гарга.</span> Хий хөнгөн тул дээш хөөрч, гадагшлах хамгийн хурдан зам нь энэ.</li>
-    <li data-animate style="--d:.95s"><span class="blue">Гэрээс гар, гадаа нь дуудлага хий.</span> Хийн алба, тусгаархай дугаарт гадаа тусгаж байхдаа залга.</li>
-    <li data-animate style="--d:1.1s"><span class="accent">Салхивч сайтай байлга.</span> Муу шаталтаас харахгүй, үнэгүй аюултай хий үүсдэг — тэр нь амьсгалд хортой.</li>
+    <li data-animate style="--d:.5s"><span class="accent">Гал, оч гаргахыг зогсоо.</span> Шүдэнз, асаагуур, тамхи хэрэггүй.</li>
+    <li data-animate style="--d:.65s"><span class="accent">Цахилгааны унтраалга дарж болохгүй.</span> Оч үсрэх эрсдэлтэй — гэрэл, унтраалга, залгуурт хүрэхгүй.</li>
+    <li data-animate style="--d:.8s"><span class="blue">Цонх, хаалга нээж агааржуул.</span> Хий агаараас хөнгөн тул дээш хөвнө — цонх, хаалга нь гадагшлах хамгийн хурдан зам.</li>
+    <li data-animate style="--d:.95s"><span class="blue">Гэрээс гар, гадаа нь дуудлага хий.</span> Хийн алба эсвэл яаралтай тусламжийн дугаарт зөвхөн гадаа байхдаа залга.</li>
+    <li data-animate style="--d:1.1s"><span class="accent">Агааржуулалт сайтай байлга.</span> Муу шаталтаас нүүрстөрөгчийн дутуу исэл (CO) гэх өнгөгүй, үнэргүй хий үүсдэг — тэр нь амьсгалд хортой.</li>
   </ul>
-  <p class="sub" data-animate style="--d:1.3s;margin-top:1.4rem">Эдгээр дүрэм нь асуудлыг <span class="blue">осолгүй</span> зогсоогохын тулд байдаг.</p>
+  <p class="sub" data-animate style="--d:1.3s;margin-top:1.4rem">Эдгээр дүрэм нь асуудлыг <span class="blue">осолгүй</span> зогсооход тусална.</p>
 </section>
 
 <section class="slide">
   <div class="kicker" data-animate style="--d:.05s">08 · Сонирхолтой хэсэг</div>
-  <h2 data-animate style="--d:.15s">Өсөлтийг үйлдвэр биш, халаалт хийсэн</h2>
+  <h2 data-animate style="--d:.15s">Хэрэглээний өсөлтийг халаалт тэргүүлсэн</h2>
   <div class="donut-wrap" data-animate style="--d:.3s">
     <svg class="donut" viewBox="0 0 140 140">
       <circle class="bg" cx="70" cy="70" r="54" pathLength="100"/>
@@ -411,36 +419,36 @@
       <div class="bignum" style="font-size:clamp(2.6rem,6vw,4rem)"><span class="count" data-target="70" data-decimals="0">0</span><span style="font-size:.5em">%</span></div>
     </div>
   </div>
-  <p class="sub" data-animate style="--d:.55s;margin-top:1.4rem">2025 оны өсөлтийн <span class="accent">70%</span> нь барилгын халаалтаас ирсэн — АНУ ба Европт өвөл хүйтэн байсан.<br>Үйлдвэр өсөхгүй байж, цахилгаан станцын хэрэглээ 1%-иас бага нэмэгдсэн.</p>
+  <p class="sub" data-animate style="--d:.55s;margin-top:1.4rem">2025 оны өсөлтийн <span class="accent">бараг 70%</span> нь барилгын халаалтаас ирсэн — АНУ-д өвөл хүйтэн байж, халаалтын хэрэглээ 9% өссөн.<br>Үйлдвэрийн хэрэглээ бараг өсөөгүй, цахилгаан станцынх 1%-иас бага нэмэгдсэн.</p>
 </section>
 
-<section class="slide">
-  <div class="kicker" data-animate style="--d:.05s">09 · Үнэ</div>
-  <h2 data-animate style="--d:.15s">Америкийн хий хямд, Европынх үсрэнгүй</h2>
-  <div class="bignum blue" data-animate style="--d:.3s;font-size:clamp(3rem,8vw,5.5rem)">$<span class="count" data-target="3.40" data-decimals="2">0</span><span style="font-size:.35em;color:var(--muted)"> /MMBtu</span></div>
-  <p class="sub" data-animate style="--d:.45s;margin-top:.5rem">Henry Hub — АНУ-ын үнийн жишиг, 2026 оны 12 сарын 1 · IEA 2027 онд ~$2.88–3.28 гэж үзэж байна</p>
-  <svg class="line-chart" viewBox="0 0 700 200" data-animate style="--d:.55s">
+<section class="slide" style="padding:5vh 7vw 10vh">
+  <div class="kicker" data-animate style="--d:.05s;margin-bottom:.7rem">09 · Үнэ</div>
+  <h2 data-animate style="--d:.15s;margin-bottom:.4rem">Америкийн хий хямд, Европынх өндөр</h2>
+  <div class="bignum blue" data-animate style="--d:.3s;font-size:clamp(2.6rem,6vw,4.2rem)">$<span class="count" data-target="3.30" data-decimals="2">0</span><span style="font-size:.35em;color:var(--muted)"> /MMBtu</span></div>
+  <p class="sub" data-animate style="--d:.45s;margin-top:.5rem;max-width:62ch">Henry Hub — АНУ-ын үнийн жишиг, 2026 оны 11-р сарын 24 (EIA) · EIA 2026 онд дунджаар $3.37, 2027 онд $2.88 гэж таамаглаж байна</p>
+  <svg class="line-chart" viewBox="0 0 700 200" data-animate style="--d:.55s;width:min(560px,80vw);margin-top:1rem">
     <path class="area" d="M20 160 L120 150 L220 90 L320 110 L420 60 L520 95 L620 45 L680 45 L680 185 L20 185 Z"/>
     <path class="curve" pathLength="1" d="M20 160 L120 150 L220 90 L320 110 L420 60 L520 95 L620 45 L680 45"/>
     <circle class="dot dot-pulse" cx="680" cy="45" r="7"/>
   </svg>
-  <div class="cards">
-    <div class="card" data-animate style="--d:.8s"><h3 style="color:var(--red)">Европ +24%</h3><p>2026 оны 3-р улиралд улс төрийн нөхцөл ба хийн саад улмаас Европт үнэ 24% үсэрч, 2022 оны шиг өндөр болсон.</p></div>
-    <div class="card" data-animate style="--d:.95s"><h3 style="color:var(--green)">Шинэ LNG давалгаа</h3><p>АНУ ба Катар 2025–2027 онд шинэ хүчин чадал ихээр нээж байгаа тул үнэ буурах магадлалтай.</p></div>
+  <div class="cards" style="margin-top:1.2rem">
+    <div class="card" data-animate style="--d:.8s"><h3 style="color:var(--red)">Европ 2.5 дахин өссөн</h3><p style="font-size:.86rem">TTF үнэ 2026 оны 2-р сард $11.27-оос 10-р сард $28.51/MMBtu болж өссөн — 2022 оны 12-р сараас хойш хамгийн өндөр. Шалтгаан: АНУ–Ираны мөргөлдөөн, Хормузийн хоолойн LNG саатал.</p></div>
+    <div class="card" data-animate style="--d:.95s"><h3 style="color:var(--green)">Шинэ LNG давалгаа</h3><p style="font-size:.86rem">АНУ-ын LNG экспорт өдөрт 15.1 тэрбум шоо фут (2025) → 19.0 (2027) болж өснө (EIA). Шинэ хүчин чадал үнийг буулгаж магадгүй.</p></div>
   </div>
-  <p class="sub" data-animate style="--d:1.15s;margin-top:1.2rem">Яагаад өөр өөр вэ? Дэлхийн нэг үнэ гэж зүйл байхгүй. Хоолой бүс нутгийг тус тусад нь холбодог:<br>АНУ-д гэртээ хий их, харин Европ ба Ази онгоцны ачаанд өрсөлдөж үнэ төлдөг.</p>
+  <p class="sub" data-animate style="--d:1.15s;margin-top:1rem;max-width:62ch">Яагаад өөр өөр вэ? Дэлхийд нэг үнэ гэж байхгүй. Хоолой бүс нутгийг тус тусад нь холбодог:<br>АНУ-д дотооддоо хий их, харин Европ ба Ази LNG танкерийн ачаанд өрсөлдөж үнэ төлдөг.</p>
 </section>
 
 <section class="slide">
   <div class="kicker" data-animate style="--d:.05s">10 · Аюултай хэсэг</div>
   <h2 data-animate style="--d:.15s">Хий нь нүүрснээс цэвэр — <span class="accent">гэхдээ</span>…</h2>
   <div class="cards">
-    <div class="card" data-animate style="--d:.35s"><div class="bignum" style="font-size:3.2rem;color:var(--green)">−<span class="count" data-target="50" data-decimals="0">0</span>%</div><p>Шатаалтад нүүрснээс 50% бага CO₂ ялгаруулна — үүнийг давуу тал гэдэг.</p></div>
-    <div class="card" data-animate style="--d:.55s"><div class="bignum" style="font-size:3.2rem"><span class="count" data-target="80" data-decimals="0">0</span>×</div><p>Метан бол 20 жилд CO₂-оос 80 дахин их дулаан түлхдэг. Алдагдал үүнийг хурдан ашиггүй болгоно.</p></div>
-    <div class="card" data-animate style="--d:.75s"><div class="bignum red" style="font-size:3.2rem">~<span class="count" data-target="3" data-decimals="0">0</span>%</div><p>Хэрэв замд алдагдах хий 3%-иас давбал хий нь нүүрснээс ч муу болно.</p></div>
+    <div class="card" data-animate style="--d:.35s"><div class="bignum" style="font-size:3.2rem;color:var(--green)">−<span class="count" data-target="50" data-decimals="0">0</span>%</div><p>Шатахад нүүрснээс 50% бага CO₂ ялгаруулна — үүнийг давуу тал гэдэг.</p></div>
+    <div class="card" data-animate style="--d:.55s"><div class="bignum" style="font-size:3.2rem"><span class="count" data-target="82" data-decimals="0">0</span>×</div><p>Метан бол 20 жилийн хугацаанд CO₂-оос ~82 дахин их дулаан барьдаг (IPCC AR6). Алдагдал энэ давуу талыг үгүй хийнэ.</p></div>
+    <div class="card" data-animate style="--d:.75s"><div class="bignum red" style="font-size:3.2rem">~<span class="count" data-target="3" data-decimals="0">0</span>%</div><p>Хэрэв замд алдагдах хий ~3%-иас давбал (20 жилээр тооцвол) хий нүүрснээс ч муу болно.</p></div>
   </div>
-  <p class="sub" data-animate style="--d:1s;margin-top:1.6rem">Дундажчилбал: <span class="blue">нүүрснээс ~35% цэвэр</span> (IEA).<br>Алдагдлыг олох ба засах нь хамгийн чухал асуудал.</p>
-  <p class="sub" data-animate style="--d:1.2s;margin-top:.9rem">Яагаад 20 жил гэж хэлдэг вэ? Метан агаарт ердөө ~12 жил байдаг боловч байх хугаандаа<br>их дулаан барьдаг. 100 жилээр тооцвол ~28× болж буурна.</p>
+  <p class="sub" data-animate style="--d:1s;margin-top:1.6rem">Дунджаар: <span class="blue">нүүрснээс ~35% бага ялгаруулна</span> (IEA).<br>Алдагдлыг олох ба засах нь хамгийн чухал асуудал.</p>
+  <p class="sub" data-animate style="--d:1.2s;margin-top:.9rem">Яагаад 20 жил гэж хэлдэг вэ? Метан агаарт ердөө ~12 жил байдаг боловч байх хугацаандаа<br>их дулаан барьдаг. 100 жилээр тооцвол ~30× болж буурна.</p>
 </section>
 
 <section class="slide">
@@ -450,19 +458,19 @@
   <div class="quiz">
     <div class="q" data-animate style="--d:.5s" role="button" tabindex="0">
       <div class="q-head"><span>1. Байгалийн хий юунаас бүрддэг вэ — яагаад үнэртдэг вэ?</span><span class="badge">Хариу</span></div>
-      <div class="a"><strong>Метан (CH₄).</strong> Өөрөө үнэгүй байдаг. Хэрэглэгчид мэдэж авахын тулд онцгой үнэртэй зүйл хийд оруулж чихдэг.</div>
+      <div class="a"><strong>Метан (CH₄).</strong> Өөрөө үнэргүй байдаг. Хэрэглэгчид мэдэж авахын тулд хийд онцгой үнэртэй бодис нэмдэг.</div>
     </div>
     <div class="q" data-animate style="--d:.65s" role="button" tabindex="0">
-      <div class="q-head"><span>2. Яагаад −162°C болгож хөргдөг вэ?</span><span class="badge">Хариу</span></div>
-      <div class="a"><strong>Эзлэхүүн нь ~600 дахин багасдаг.</strong> Шингэрүүлсэн хийг онгоцоор ачаад, хүлээн аваад буцааж халааж дахин хий болгоно.</div>
+      <div class="q-head"><span>2. Яагаад −162°C болгож хөргөдөг вэ?</span><span class="badge">Хариу</span></div>
+      <div class="a"><strong>Эзлэхүүн нь ~600 дахин багасдаг.</strong> Шингэрүүлсэн хийг усан онгоцоор ачаад, хүлээн аваад буцааж халааж дахин хий болгоно.</div>
     </div>
     <div class="q" data-animate style="--d:.8s" role="button" tabindex="0">
-      <div class="q-head"><span>3. Нүүрснээс 50% цэвэр гэдгийг юу устгаж болох вэ?</span><span class="badge">Хариу</span></div>
-      <div class="a"><strong>3%-иас дээш метаны алдагдал.</strong> Метан нь 20 жилд CO₂-оос 80 дахин их дулаан түлхдэг тул алдагдал их байвал ашиггүй.</div>
+      <div class="q-head"><span>3. Нүүрснээс 50% цэвэр гэдэг давуу талыг юу үгүй хийдэг вэ?</span><span class="badge">Хариу</span></div>
+      <div class="a"><strong>~3%-иас дээш метаны алдагдал.</strong> Метан нь 20 жилийн хугацаанд CO₂-оос ~82 дахин их дулаан барьдаг тул алдагдал их байвал ашиггүй.</div>
     </div>
     <div class="q" data-animate style="--d:.95s" role="button" tabindex="0">
       <div class="q-head"><span>4. АНУ хамгийн их гаргаж авах боловч нөөцөөр тэргүүлэхгүй. Яагаад?</span><span class="badge">Хариу</span></div>
-      <div class="a"><strong>Гаргаж авах ба нөөц бол өөр өөр зүйл.</strong> АНУ хавдар дээрээ ихээр гаргадаг; Орос, Иран, Катар газарт илүү их хэмжээний хий үлдээсэн.</div>
+      <div class="a"><strong>Гаргаж авах ба нөөц бол өөр өөр зүйл.</strong> АНУ хаданд түгжигдсэн хийг ихээр гаргадаг; Орос, Иран, Катар газарт илүү их хэмжээний хий үлдээсэн.</div>
     </div>
   </div>
 </section>
@@ -471,16 +479,29 @@
   <div class="kicker" data-animate style="--d:.05s">12 · Дүгнэлт</div>
   <h2 data-animate style="--d:.15s">Товчхондоо</h2>
   <ul class="takeaways">
-    <li data-animate style="--d:.35s">Хий бол <span class="blue">газрын доор сая сая жилд дарж бүтсэн</span> хязгаартай түлш — бид түүнээс хамаагүй хурдан шатааж байна.</li>
+    <li data-animate style="--d:.35s">Хий бол <span class="blue">газрын доор сая сая жилийн турш даралт, халуунаар бүтсэн</span> хязгаартай түлш — бид түүнийг үүсэх хурдаас нь хамаагүй хурдан шатааж байна.</li>
     <li data-animate style="--d:.5s"><span class="accent">Гал тогоо, халаалт, цахилгаан, бордоо</span> — өдөр тутмын амьдрал хийнээс шууд хамаарч явна.</li>
-    <li data-animate style="--d:.65s">2025–2027 оны <span class="blue">шинэ LNG</span> үнэ буулгах хүчтэй, гэхдээ улс төр тоог үргэлжлүүлэн өөрчилнө.</li>
-    <li data-animate style="--d:.8s">Хий аюулгүй эсэх нь зөвхөн <span class="accent">метаны алдагдлыг хянахаас</span> хамаарна.</li>
+    <li data-animate style="--d:.65s">2025–2027 оны <span class="blue">шинэ LNG</span> үнийг буулгах хүчтэй, гэхдээ улс төр үнийг үргэлж өөрчилнө.</li>
+    <li data-animate style="--d:.8s">Хий уур амьсгалд бага хортой эсэх нь <span class="accent">метаны алдагдлыг хянахаас</span> хамаарна.</li>
   </ul>
-  <p class="sources" data-animate style="--d:1s">Эх сурвалж: IEA Global Energy Review 2026 · IEA Gas Market Reports Q2/Q3 2026 · IEA World Energy Outlook 2026 · IEA Global Methane Tracker 2025 · EIA Short-Term Energy Outlook · Enerdata · Worldometer · Trading Economics (2026-12-01)</p>
+  <p class="sources" data-animate style="--d:1s">Эх сурвалж (2026-12-01-нд шалгасан): IEA Global Energy Review 2026 · IEA Global Methane Tracker 2025 · IEA Electricity 2026 · EIA Short-Term Energy Outlook (2026-11) · EIA Henry Hub өдрийн үнэ · Ember Global Electricity Review 2026 · IPCC AR6</p>
+</section>
+
+<section class="slide">
+  <div class="kicker" data-animate style="--d:.05s">Төгсгөл</div>
+  <h2 data-animate style="--d:.15s">Анхаарал тавьсанд таларгая</h2>
+  <p class="byline" data-animate style="--d:.35s">Танилцуулсан:</p>
+  <div class="names">
+    <span data-animate style="--d:.55s">Ган-Эрдэнэ</span>
+    <span data-animate style="--d:.7s">Нүүдэл</span>
+    <span data-animate style="--d:.85s">Эрхэмбаяр</span>
+    <span data-animate style="--d:1s">Ирмүүн</span>
+    <span data-animate style="--d:1.15s">Батзаяа</span>
+  </div>
 </section>
 
 <div id="hud">
-  <span id="counter">01 / 09</span>
+  <span id="counter">01 / 15</span>
   <span id="hint"><kbd>←</kbd> <kbd>→</kbd> шилжих · <kbd>Home</kbd> <kbd>End</kbd> үсрэх</span>
   <div class="nav-btns">
     <button id="prev" aria-label="Өмнөх слайд">←</button>
@@ -499,7 +520,7 @@ let current = -1;
 
 slides.forEach((_, i) => {
   const b = document.createElement('button');
-  b.setAttribute('aria-label', 'Слайд ' + (i + 1) + '- руу шилжих');
+  b.setAttribute('aria-label', 'Слайд ' + (i + 1) + ' руу шилжих');
   b.addEventListener('click', () => goTo(i));
   dotsBox.appendChild(b);
 });
