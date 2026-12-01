@@ -38,22 +38,25 @@
     position: fixed; inset: 0; z-index: 1;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     padding: 6vh 7vw 12vh; text-align: center;
-    opacity: 0; visibility: hidden; pointer-events: none;
-    transform: translateY(30px) scale(.985);
-    transition: opacity .55s ease, transform .55s cubic-bezier(.22,1,.36,1), visibility 0s .55s;
+    visibility: hidden; pointer-events: none;
+    transform: translate(var(--sx, 0), var(--sy, 100%));
+    transition: transform .55s cubic-bezier(.22,1,.36,1), visibility 0s .55s;
   }
   .slide.active {
-    opacity: 1; visibility: visible; pointer-events: auto;
+    visibility: visible; pointer-events: auto;
     transform: none; transition-delay: 0s; z-index: 2;
   }
-  .slide [data-animate] { opacity: 0; }
   .slide.active [data-animate] {
-    animation: rise .8s cubic-bezier(.22,1,.36,1) both;
-    animation-delay: var(--d, 0s);
+    animation: slidein .8s cubic-bezier(.22,1,.36,1) var(--d, 0s) both,
+               appear 0s linear var(--d, 0s) both;
   }
-  @keyframes rise {
-    from { opacity: 0; transform: translateY(34px); filter: blur(6px); }
-    to   { opacity: 1; transform: translateY(0); filter: blur(0); }
+  @keyframes slidein {
+    from { transform: translate(var(--ex, 0), var(--ey, -120vh)); }
+    to   { transform: translate(0, 0); }
+  }
+  @keyframes appear {
+    from { visibility: hidden; }
+    to   { visibility: visible; }
   }
 
   .kicker {
@@ -323,7 +326,7 @@
   <div class="cards">
     <div class="card" data-animate style="--d:.6s"><span class="icon"><svg viewBox="0 0 24 24"><path d="M13 2 L4 14 h6 l-1 8 9-12 h-6 z" fill="#ffb347"/></svg></span><h3>Цахилгаан</h3><p>Цахилгаан станцуудад хий шатаж цахилгаан үүсгэдэг. Гэхдээ нар, салхины хямд цахилгаантай өрсөлдөх болсон.</p></div>
     <div class="card" data-animate style="--d:.75s"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#4db2ff" stroke-width="1.6" stroke-linejoin="round"><path d="M3 21 V10 l5 3 V10 l5 3 V10 l6 3.6 V21 Z M2 21 h20 M6 10 V4 h3 v6"/></svg></span><h3>Үйлдвэр</h3><p>Дулаан ба түүхий эд: бордоо, химийн бодис, шатахуун гаргаж авна.</p></div>
-    <div class="card" data-animate style="--d:.9s"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="1.6" stroke-linejoin="round"><path d="M3 11 L12 3 l9 8 M5 10 v10 h14 V10 M10 20 v-6 h4 v6"/></svg></span><h3>Гэр, байшин</h3><p>Өрх, байшин халаах — 2025 онд хэрэглээг хамгийн их өсгөсэн салбар.</p></div>
+    <div class="card" data-animate style="--d:.9s"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="1.6" stroke-linejoin="round"><path d="M3 11 L12 3 l9 8 M5 10 v10 h14 V10 M10 20 v-6 h4 v6"/></svg></span><h3>Гэр, байшин</h3><p>Өрх, байшин халаах — 2025 онд хэрэглээг хамгийн их өсгөсөн салбар.</p></div>
   </div>
 </section>
 
@@ -454,7 +457,7 @@
 <section class="slide">
   <div class="kicker" data-animate style="--d:.05s">11 · Шалгалт</div>
   <h2 data-animate style="--d:.15s">Санаанд үлдсэн үү?</h2>
-  <p class="sub" data-animate style="--d:.3s">Эхлээд өөрөө бодож хариулгаад, дараа нь картууд дээр дарж шалгаарай.</p>
+  <p class="sub" data-animate style="--d:.3s">Эхлээд өөрөө бодож хариулаад, дараа нь картууд дээр дарж шалгаарай.</p>
   <div class="quiz">
     <div class="q" data-animate style="--d:.5s" role="button" tabindex="0">
       <div class="q-head"><span>1. Байгалийн хий юунаас бүрддэг вэ — яагаад үнэртдэг вэ?</span><span class="badge">Хариу</span></div>
@@ -489,7 +492,7 @@
 
 <section class="slide">
   <div class="kicker" data-animate style="--d:.05s">Төгсгөл</div>
-  <h2 data-animate style="--d:.15s">Анхаарал тавьсанд таларгая</h2>
+  <h2 data-animate style="--d:.15s">Анхаарал тавьсанд баярлалаа</h2>
   <p class="byline" data-animate style="--d:.35s">Танилцуулсан:</p>
   <div class="names">
     <span data-animate style="--d:.55s">Ган-Эрдэнэ</span>
@@ -518,6 +521,18 @@ const progress = document.getElementById('progress');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let current = -1;
 
+const SLIDE_DIRS = [
+  { enter: ['0', '-100%'], exit: ['0', '100%'] },
+  { enter: ['-100%', '0'], exit: ['100%', '0'] },
+  { enter: ['100%', '0'], exit: ['-100%', '0'] }
+];
+document.querySelectorAll('[data-animate]').forEach(el => {
+  const r = Math.random();
+  if (r < 0.4) { el.style.setProperty('--ex', '0'); el.style.setProperty('--ey', '-120vh'); }
+  else if (r < 0.7) { el.style.setProperty('--ex', '-120vw'); el.style.setProperty('--ey', '0'); }
+  else { el.style.setProperty('--ex', '120vw'); el.style.setProperty('--ey', '0'); }
+});
+
 slides.forEach((_, i) => {
   const b = document.createElement('button');
   b.setAttribute('aria-label', 'Слайд ' + (i + 1) + ' руу шилжих');
@@ -544,15 +559,22 @@ function countUp(el) {
 function goTo(i) {
   i = Math.max(0, Math.min(slides.length - 1, i));
   if (i === current) return;
+  const dir = SLIDE_DIRS[Math.floor(Math.random() * SLIDE_DIRS.length)];
   const prev = slides[current];
   if (prev) {
+    prev.style.setProperty('--sx', dir.exit[0]);
+    prev.style.setProperty('--sy', dir.exit[1]);
     prev.classList.remove('active');
     prev.querySelectorAll('.count').forEach(el => { el.textContent = (el.dataset.prefix || '') + (0).toFixed(+el.dataset.decimals); });
   }
   current = i;
   const slide = slides[i];
   slide.classList.remove('active');
+  slide.style.transition = 'none';
+  slide.style.setProperty('--sx', dir.enter[0]);
+  slide.style.setProperty('--sy', dir.enter[1]);
   void slide.offsetWidth;
+  slide.style.transition = '';
   slide.classList.add('active');
   slide.querySelectorAll('.count').forEach(el => setTimeout(() => countUp(el), 450));
   counter.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
