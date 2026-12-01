@@ -253,6 +253,21 @@
     background: rgba(255,255,255,.2); transition: all .3s ease; padding: 0;
   }
   #dots button.on { background: var(--amber); transform: scale(1.5); box-shadow: 0 0 10px rgba(255,179,71,.7); }
+
+  .video-box {
+    position: relative; width: min(720px, 86vw); aspect-ratio: 16/9; flex: none;
+    margin-top: 1.4rem; border: 1px solid var(--stroke); border-radius: .9rem; overflow: hidden;
+  }
+  .video-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .subtitles {
+    flex: none; width: min(720px, 86vw); min-height: 5.9em; margin-top: 1rem;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    font-size: clamp(1.05rem, 2vw, 1.35rem); line-height: 1.45; color: #fff;
+    text-shadow: 0 1px 3px rgba(0,0,0,.9);
+  }
+  .yt-fallback { margin-top: 1.2rem; font-size: .85rem; }
+  .yt-fallback a { color: var(--blue); }
+
   @media (max-width: 640px) { #dots, #hint { display: none; } }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
@@ -309,6 +324,14 @@
     <li data-animate style="--d:.8s">Дэлхийн дулааралд яагаад нөлөөлдөг вэ — <span class="accent">метаны алдагдал</span> гэдэг юу вэ</li>
   </ul>
   <p class="sub" data-animate style="--d:1s;margin-top:1.4rem">Дараа нь сүүлийн жилийн бодит тоог харж, төгсгөлд нь шалгацгаая.</p>
+</section>
+
+<section class="slide" id="video-slide">
+  <div class="kicker" data-animate style="--d:.05s">Видео · 3 минут 39 секунд</div>
+  <h2 data-animate style="--d:.15s">Эхлээд байгалийн хий 101 видео үзье</h2>
+  <div class="video-box" data-animate style="--d:.3s"><div id="yt-player"></div></div>
+  <p class="subtitles" id="subline" data-animate style="--d:.45s">Тоглуулахын тулд видео дээр дар. Монгол орчуулга доор гарна.</p>
+  <p class="sub yt-fallback" id="yt-fallback" data-animate style="--d:.6s;display:none">Видео ачаалагдаагүй бол <a href="https://www.youtube.com/watch?v=-njmj0diWu8" target="_blank" rel="noopener">YouTube дээр нээж</a> үзээрэй.</p>
 </section>
 
 <section class="slide">
@@ -504,7 +527,7 @@
 </section>
 
 <div id="hud">
-  <span id="counter">01 / 15</span>
+  <span id="counter">01 / 16</span>
   <span id="hint"><kbd>←</kbd> <kbd>→</kbd> шилжих · <kbd>Home</kbd> <kbd>End</kbd> үсрэх</span>
   <div class="nav-btns">
     <button id="prev" aria-label="Өмнөх слайд">←</button>
@@ -532,6 +555,68 @@ document.querySelectorAll('[data-animate]').forEach(el => {
   else if (r < 0.7) { el.style.setProperty('--ex', '-120vw'); el.style.setProperty('--ey', '0'); }
   else { el.style.setProperty('--ex', '120vw'); el.style.setProperty('--ey', '0'); }
 });
+
+const SUBS = [
+  [0, 18, 'Байгалийн хий нь голчлон метан буюу CH4 болон бага хэмжээний бусад нүүрсустөрөгчөөс тогтдог. Энэ нь олон сая жилийн өмнө үхсэн организмууд далайн ёроолд живж, тунамал чулуулгийн давхарга дор дарагдсанаар үүссэн.'],
+  [18, 24, 'Өндөр халуун болон даралтын нөлөөгөөр эдгээр организмууд хувиралд орж, олон сая жилийн турш хий болон хувирчээ.'],
+  [24, 30, 'Байгалийн хий нь усан сан буюу нөөцлүүр гэж нэрлэгдэх газар доорх чулуулагт оршдог.'],
+  [30, 36, 'Чулуулгууд нь ус, байгалийн хий, заримдаа газрын тосыг агуулах боломжтой нүх сүв гэж нэрлэгдэх маш жижиг зайтай байдаг.'],
+  [36, 43, 'Байгалийн хий нь үл нэвтрэх чулуулаг буюу бүрхүүл чулуулгаар хаагдан газар доор хуримтлагдаж, олборлох хүртэл тэндээ хадгалагддаг.'],
+  [43, 51, 'Байгалийн хийг хуурай эсвэл нойтон гэж ангилж болно. Хуурай хий нь үндсэндээ голчлон метан агуулсан хий юм.'],
+  [51, 59, 'Харин нойтон хий нь метанаас гадна этан, бутан зэрэг нэгдлүүдийг агуулдаг.'],
+  [59, 68, 'Товчоор NGL гэж нэрлэгдэх эдгээр байгалийн хийн шингэнүүдийг ялган авч, хөргөгч бодист ашиглах, хуванцар зэрэг бүтээгдэхүүн үйлдвэрлэх зэрэг олон төрлийн зориулалтаар тусад нь борлуулж болдог.'],
+  [68, 83, 'Уламжлалт байгалийн хийг цооног өрөмдөх замаар олборлодог. Занарын хий, нягт чулуулгийн хий, хүхэрлэг хий, нүүрсний давхаргын метан зэрэг уламжлалт бус байгалийн хийг олборлох тусгай арга техникүүд байдаг.'],
+  [83, 89, 'Байгалийн хий нь мөн газрын тостой хамт нэг ордод олддог бөгөөд заримдаа газрын тостой зэрэгцүүлэн олборлодог. Энэ төрлийн байгалийн хийг дагалдах хий гэж нэрлэдэг.'],
+  [89, 95, 'Өмнө нь дагалдах хийг хаягдал бүтээгдэхүүн болгон бамбардан шатаах нь түгээмэл байсан ч өнөө үед ихэнх газарт үүнийг хуримтлуулан ашигладаг болсон.'],
+  [95, 109, 'Олборлосны дараа байгалийн хийг цуглуулах шугам гэж нэрлэгдэх жижиг хоолойгоор дамжуулан боловсруулах үйлдвэрүүд рүү илгээдэг бөгөөд тэнд цэвэр байгалийн хийнээс төрөл бүрийн нүүрсустөрөгч болон шингэнийг ялгаж, тээвэрлэхээс өмнө дамжуулах хоолойн стандартад нийцсэн хуурай байгалийн хийг гарган авдаг.'],
+  [109, 124, 'Боловсруулалт нь төрөл бүрийн хольцыг цэвэрлэх дөрвөн үндсэн үе шаттай: газрын тос болон конденсатыг ялгах, усыг ялгах, байгалийн хийн шингэнийг салгах, мөн хүхэр болон нүүрстөрөгчийн давхар ислийг цэвэрлэх.'],
+  [124, 134, 'Үүний дараа хийг түгээх хоолойгоор дамжуулан түгээх төвүүд рүү тээвэрлэх эсвэл дараа ашиглахаар газар доорх агуулахуудад хадгалдаг.'],
+  [134, 143, 'Зарим тохиолдолд хийг далай гатлан том тээвэрлэгч хөлөг онгоцоор тээвэрлэхийн тулд шингэрүүлдэг. Энэ төрлийн хийг шингэрүүлсэн байгалийн хий буюу LNG гэж нэрлэдэг.'],
+  [143, 149, 'Байгалийн хийг ихэвчлэн ахуйн болон үйлдвэрлэлийн халаалт, мөн цахилгаан эрчим хүч үйлдвэрлэхэд ашигладаг.'],
+  [149, 155, 'Түүнчлэн үүнийг шахаж тээврийн хэрэгслийн түлш болгон ашиглахаас гадна бордоо, устөрөгчийн түлшний эс болон бусад химийн процессуудын түүхий эд болгон ашиглаж болдог.'],
+  [155, 164, 'Хэвтээ өрөмдлөг болон гидравлик хагарал үүсгэх технологийн дэвшлийн үр дүнд байгалийн хийн олборлолт, ялангуяа АНУ-д нэмэгдсэн.'],
+  [164, 171, 'Байгалийн хийг шатаахад бусад малтмал түлштэй харьцуулахад хүлэмжийн хийн ялгаралт болон агаар бохирдуулагч бодис бага гардаг.'],
+  [171, 180, 'Үнэн хэрэгтээ цахилгаан эрчим хүч үйлдвэрлэхэд ашиглах үед байгалийн хий нь нүүрснээс ялгарах нүүрстөрөгчийн ялгарлын ойролцоогоор тал хувийг л ялгаруулдаг.'],
+  [180, 191, 'Ялгаралт багатай хэдий ч байгалийн хий нь нүүрстөрөгчийн давхар ислийн (CO2) эх үүсвэр хэвээр байна. Түүнчлэн метан нь өөрөө хүчтэй хүлэмжийн хий бөгөөд CO2-оос бараг 24 дахин илүү нөлөө үзүүлдэг.'],
+  [191, 200, 'Олборлолт болон тээвэрлэлтийн явцад байгалийн хий агаар мандалд алдагдаж, уур амьсгалын өөрчлөлтөд нөлөөлж болзошгүй.'],
+  [200, 208, 'Байгалийн хийн алдагдал нь ойр орчмын оршин суугчдад мөн аюултай, учир нь энэ нь өнгөгүй, үнэргүй, маш хортой бөгөөд тэсрэх аюултай хий юм. Энэ бол байгалийн хий.']
+];
+const subHint = 'Тоглуулахын тулд видео дээр дар. Монгол орчуулга доор гарна.';
+const videoSlide = document.getElementById('video-slide');
+const videoIndex = slides.indexOf(videoSlide);
+const subline = document.getElementById('subline');
+const ytFallback = document.getElementById('yt-fallback');
+let ytPlayer = null, ytReady = false, subIdx = -2;
+
+window.onYouTubeIframeAPIReady = () => {
+  ytPlayer = new YT.Player('yt-player', {
+    videoId: '-njmj0diWu8',
+    playerVars: { rel: 0, playsinline: 1 },
+    events: {
+      onReady: () => { ytReady = true; ytFallback.style.display = 'none'; }
+    }
+  });
+};
+const ytWait = setTimeout(() => { if (!ytReady) ytFallback.style.display = ''; }, 8000);
+const ytTag = document.createElement('script');
+ytTag.src = 'https://www.youtube.com/iframe_api';
+document.head.appendChild(ytTag);
+
+setInterval(() => {
+  if (!ytReady) return;
+  let idx = -1;
+  if (current === videoIndex) {
+    const t = ytPlayer.getCurrentTime();
+    for (let k = 0; k < SUBS.length; k++) {
+      if (t >= SUBS[k][0] && t < SUBS[k][1]) { idx = k; break; }
+    }
+    if (t < 0.5) idx = -1;
+  }
+  const want = idx < 0 ? (current !== videoIndex || ytPlayer.getPlayerState() !== 1 ? subHint : '\u00A0') : SUBS[idx][2];
+  if (idx === subIdx && subline.textContent === want) return;
+  subIdx = idx;
+  subline.textContent = want;
+}, 200);
 
 slides.forEach((_, i) => {
   const b = document.createElement('button');
@@ -566,6 +651,7 @@ function goTo(i) {
     prev.style.setProperty('--sy', dir.exit[1]);
     prev.classList.remove('active');
     prev.querySelectorAll('.count').forEach(el => { el.textContent = (el.dataset.prefix || '') + (0).toFixed(+el.dataset.decimals); });
+    if (prev === videoSlide && ytReady && ytPlayer.pauseVideo) ytPlayer.pauseVideo();
   }
   current = i;
   const slide = slides[i];
